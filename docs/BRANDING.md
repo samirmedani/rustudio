@@ -1,6 +1,6 @@
 # What Rustudio looks like
 
-<p align="center"><img src="../assets/brand/icon.svg" alt="The icon: a cream R made of a fader and a knob, on a tile of rust" width="120"></p>
+<p align="center"><img src="../assets/brand/icon.svg" alt="The icon: a cream R made of the segments of a level meter, on a tile of rust" width="120"></p>
 
 ## The idea
 
@@ -20,16 +20,16 @@ light one (`#EEEBE5`, `#FAF8F4`, text `#1D1B19`).
 
 ## The mark
 
-An R made of the two things one touches on a mixing desk. Its stem is a fader, its bowl a knob, its leg the pointer of the knob.
-It is drawn with round lines on a square of 64 (`crates/core/src/look.rs`), so that the window, the icon near the clock and
+An R made of the segments of a level meter, five rows of them, as next to each fader of the mixer. While one waits, its level goes
+up and down. It is drawn on a square of 64 (`crates/core/src/look.rs`), so that the window, the icon near the clock and
 the message on screen all show the same one.
 
-- [icon.svg](../assets/brand/icon.svg): the icon, with the ticks of the knob, from 48 pixels.
-- [icon-small.svg](../assets/brand/icon-small.svg): the same without them, up to 32 pixels.
+- [icon.svg](../assets/brand/icon.svg): the icon, from 64 pixels.
+- [icon-small.svg](../assets/brand/icon-small.svg): the same for small sizes, whose segments keep to whole pixels.
 - [mark.svg](../assets/brand/mark.svg): the mark alone, in one colour.
 - [logo.svg](../assets/brand/logo.svg) and [logo-dark.svg](../assets/brand/logo-dark.svg): the mark and the name.
 
-Leave a free space around the mark as wide as its stem. Do not tilt it, outline it or change its colours. The name is written
+Leave a free space around the mark as wide as two of its rows are high. Do not tilt it, outline it or change its colours. The name is written
 *Rustudio*, with a single capital.
 
 ## The letters

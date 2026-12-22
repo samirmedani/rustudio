@@ -197,18 +197,21 @@ impl Drop for Context {
 /// microphone is closed.
 pub fn tray(size: i32, dark: bool, muted: bool) -> Result<Owned<HICON>> {
     let side = size as f32;
-    let scale = side * 0.96 / 49.;
-    let place = |p: Point| [side / 2. + (p[0] - 33.2) * scale, side / 2. + (p[1] - 32.) * scale];
-    let bar = |(a, b, width): (Point, Point, f32)| line(place(a), place(b), width * scale);
     let mut canvas = Canvas::new(size as usize, size as usize);
     let color = if dark { 0xffffff } else { 0x1b1917 };
-    let (stem, leg) = (bar(mark::STEM), bar(mark::LEG));
-    let knob = disc(place(mark::KNOB.0), mark::KNOB.1 * scale);
-    // One shape, so that the smooth edges do not add up where the parts meet.
-    canvas.fill(color, 1., |p| stem(p).min(leg(p)).min(knob(p)));
-    // Thinner than a pixel, the slot would only be a stain.
-    let (a, b, width) = mark::SLOT;
-    canvas.cut(line(place(a), place(b), (width * scale).max(1.2)));
+    // On whole pixels: at this size, a segment between two of them would only be a stain.
+    let gap = (side * 0.05).round().max(1.);
+    let thickness = ((side - 4. * gap) / 5.).floor().max(1.);
+    let height = 5. * thickness + 4. * gap;
+    let scale = height / mark::HEIGHT;
+    let (left, top) = (((side - mark::WIDTH * scale) / 2.).round(), ((side - height) / 2.).floor());
+    for (i, segments) in mark::ROWS.iter().enumerate() {
+        let y = top + i as f32 * (thickness + gap);
+        for [from, to] in *segments {
+            let [from, to] = [from, to].map(|x| left + ((x - mark::LEFT) * scale).round());
+            canvas.fill(color, 1., rounded([from, y], [to - from, thickness], mark::RADIUS * scale * 0.5));
+        }
+    }
     if muted {
         let dot = [side * 0.79, side * 0.21];
         canvas.cut(disc(dot, side * 0.29));

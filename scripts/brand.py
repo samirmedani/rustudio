@@ -19,37 +19,52 @@ from pathlib import Path
 BRAND = Path(__file__).resolve().parent.parent / "assets" / "brand"
 FONTS = BRAND.parent / "fonts"
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-# Same drawing as `rustudio_core::look::mark`, on a square of 64.
-MARK = """<mask id="slot" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><path d="M36 25l6.2 12.4" stroke="#000" stroke-width="4" stroke-linecap="round"/></mask>
-  <g fill="none" stroke="{color}" stroke-width="9" stroke-linecap="round">
-    <path d="M17 12v40"/>
-    <g mask="url(#slot)"><path d="M36 25l13.5 27"/><circle cx="36" cy="25" r="15.5" fill="{color}" stroke="none"/></g>
-  </g>"""
+RUST, CREAM = "#e8603a", "#f7f2ea"
+# Same drawing as `rustudio_core::look::mark`, on a square of 64: for each row, the sides of its segments.
+ROWS = [[(12, 44)], [(12, 25.8), (33.5, 50.6)], [(12, 46.2)], [(12, 25.8), (30.2, 45.1)], [(12, 25.8), (36.2, 52.8)]]
+LEFT, TOP, WIDTH, HEIGHT, THICKNESS, STEP, RADIUS = 12, 9, 40.8, 46, 7.4, 9.65, 1.4
 
 
-def tile(scale, x, y, ticks):
-    """The app icon, on a square of 256: the mark on a tile of rust. Large sizes show the ticks of the knob."""
-    marks = ""
-    if ticks:
-        for angle, light in zip(range(-112, 33, 24), (0.95, 0.9, 0.8, 0.7, 0.55, 0.45, 0.35)):
-            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-            line = f"M{36 + 19.6 * c:.2f} {25 + 19.6 * s:.2f}L{36 + 22.6 * c:.2f} {25 + 22.6 * s:.2f}"
-            marks += f'\n    <path d="{line}" stroke-opacity="{light}"/>'
-        marks = f'\n  <g stroke="#fff3e6" stroke-width="2.2" stroke-linecap="round">{marks}\n  </g>'
+def number(value):
+    return f"{value:.3f}".rstrip("0").rstrip(".")
+
+
+def segments(color, left, top, scale, thickness, step, radius, snap=lambda v: v):
+    """The mark, whose drawing starts at this corner."""
+    lines = []
+    for i, row in enumerate(ROWS):
+        for start, end in row:
+            a, b = snap((start - LEFT) * scale), snap((end - LEFT) * scale)
+            place = [left + a, top + i * step, b - a, thickness, radius]
+            lines.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s"/>' % tuple(map(number, place)))
+    return f'<g fill="{color}">\n    ' + "\n    ".join(lines) + "\n  </g>"
+
+
+def mark(color):
+    return segments(color, LEFT, TOP, 1, THICKNESS, STEP, RADIUS)
+
+
+def tile(size=None):
+    """The app icon, on a square of 256: the mark on a tile of rust. Small sizes keep to whole pixels."""
+    if size:
+        pixel = 256 / size
+        thickness = {16: 2, 20: 2, 24: 2, 32: 3, 40: 4, 48: 5}[size]
+        height = 5 * thickness + 4
+        scale = height / HEIGHT
+        left, top = round((size - WIDTH * scale) / 2), (size - height) // 2
+        radius = min(0.4, RADIUS * scale)
+        drawing = segments(CREAM, left, top, scale, thickness, thickness + 1, radius, round)
+        drawing = f'<g transform="scale({number(pixel)})">{drawing}</g>'
+        side, corner = 256, 56
+    else:
+        scale = 3.1
+        left, top = (256 - WIDTH * scale) / 2, (256 - HEIGHT * scale) / 2
+        drawing = segments(CREAM, left, top, scale, THICKNESS * scale, STEP * scale, RADIUS * scale)
+        side, corner = 240, 54
+    edge = (256 - side) / 2
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs>
-  <radialGradient id="rust" cx=".32" cy=".12" r="1.05"><stop offset="0" stop-color="#ff8a5c"/><stop offset=".45" stop-color="#ea5f36"/><stop offset="1" stop-color="#b93a14"/></radialGradient>
-  <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-opacity=".12"/></linearGradient>
-  <linearGradient id="cream" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="56"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#f6e6d6"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.7" flood-color="#5a1500" flood-opacity=".45"/></filter>
-</defs>
-<rect x="8" y="8" width="240" height="240" rx="56" fill="url(#rust)"/>
-<rect x="9.5" y="9.5" width="237" height="237" rx="54.5" fill="none" stroke="url(#edge)" stroke-width="3"/>
-<g transform="translate({x} {y}) scale({scale})">
-  <g filter="url(#shadow)">
-  {MARK.format(color="url(#cream)")}
-  </g>{marks}
-</g>
+  <rect x="{number(edge)}" y="{number(edge)}" rx="{corner}" height="{side}" width="{side}" fill="{RUST}"/>
+  {drawing}
 </svg>
 """
 
@@ -77,16 +92,15 @@ def picture(svg, size, folder):
 
 
 def icons():
-    large, small = tile(2.88, 28, 45, True), tile(3.04, 27, 31, False)
+    large = tile()
     BRAND.mkdir(parents=True, exist_ok=True)
     (BRAND / "icon.svg").write_text(large, encoding="utf-8", newline="\n")
-    (BRAND / "icon-small.svg").write_text(small, encoding="utf-8", newline="\n")
-    mark = MARK.format(color="currentColor")
-    head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#e8603a">\n  '
-    (BRAND / "mark.svg").write_text(head + mark + "\n</svg>\n", encoding="utf-8", newline="\n")
+    (BRAND / "icon-small.svg").write_text(tile(32), encoding="utf-8", newline="\n")
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="{RUST}">\n  '
+    (BRAND / "mark.svg").write_text(head + mark("currentColor") + "\n</svg>\n", encoding="utf-8", newline="\n")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         sizes = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
-        images = [picture(small if size <= 40 else large, size, folder) for size in sizes]
+        images = [picture(tile(size) if size <= 48 else large, size, folder) for size in sizes]
         shapes = [(size, size) for size in sizes]
         images[-1].save(BRAND / "rustudio.ico", format="ICO", sizes=shapes, append_images=images[:-1])
         picture(large, 512, folder).save(BRAND / "icon.png", optimize=True)
@@ -135,7 +149,7 @@ def logo():
     for name, color in {"logo": "#1d1b19", "logo-dark": "#efebe4"}.items():
         width = math.ceil(x) + 4
         text = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 64" width="{width}" height="64">\n  '
-        text += MARK.format(color="#e8603a") + f'\n  <path fill="{color}" d="{pen.getCommands()}"/>\n</svg>\n'
+        text += mark(RUST) + f'\n  <path fill="{color}" d="{pen.getCommands()}"/>\n</svg>\n'
         (BRAND / f"{name}.svg").write_text(text, encoding="utf-8", newline="\n")
 
 

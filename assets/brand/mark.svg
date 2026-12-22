@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#e8603a">
-  <mask id="slot" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><path d="M36 25l6.2 12.4" stroke="#000" stroke-width="4" stroke-linecap="round"/></mask>
-  <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round">
-    <path d="M17 12v40"/>
-    <g mask="url(#slot)"><path d="M36 25l13.5 27"/><circle cx="36" cy="25" r="15.5" fill="currentColor" stroke="none"/></g>
+  <g fill="currentColor">
+    <rect x="12" y="9" width="32" height="7.4" rx="1.4"/>
+    <rect x="12" y="18.65" width="13.8" height="7.4" rx="1.4"/>
+    <rect x="33.5" y="18.65" width="17.1" height="7.4" rx="1.4"/>
+    <rect x="12" y="28.3" width="34.2" height="7.4" rx="1.4"/>
+    <rect x="12" y="37.95" width="13.8" height="7.4" rx="1.4"/>
+    <rect x="30.2" y="37.95" width="14.9" height="7.4" rx="1.4"/>
+    <rect x="12" y="47.6" width="13.8" height="7.4" rx="1.4"/>
+    <rect x="36.2" y="47.6" width="16.6" height="7.4" rx="1.4"/>
   </g>
 </svg>

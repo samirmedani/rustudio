@@ -222,7 +222,7 @@ fn waiting(link: Link, cx: &App) -> impl IntoElement {
         Link::Stranger => t("Rustudio has just been updated. Close this window, then open it again."),
         _ => t("Rustudio is starting…"),
     };
-    let (ink, ground) = (c.muted, c.window);
+    let ink = c.muted;
     let mark = div().w(px(76.)).h(px(84.));
     column()
         .size_full()
@@ -232,12 +232,12 @@ fn waiting(link: Link, cx: &App) -> impl IntoElement {
         .child(match link {
             Link::Waiting => mark
                 .with_animation(
-                    "turning",
+                    "wave",
                     Animation::new(Duration::from_millis(1_600)).repeat().with_max_fps(60.),
-                    move |el, x| el.child(picture::turned(ink, ground, picture::sweep(x)).size_full()),
+                    move |el, x| el.child(picture::lit(ink, picture::wave(x)).size_full()),
                 )
                 .into_any_element(),
-            _ => mark.child(picture::logo(ink, ground).size_full()).into_any_element(),
+            _ => mark.child(picture::logo(ink).size_full()).into_any_element(),
         })
         .child(div().text_size(theme::LARGE).text_color(c.muted).child(words))
         // The agent usually answers at once: nothing appears in that case.
@@ -272,7 +272,7 @@ impl Render for Bar {
                     .flex_none()
                     .w(px(56.))
                     .justify_center()
-                    .child(picture::logo(c.text, c.window).w(px(20.)).h(px(22.))),
+                    .child(picture::logo(c.text).w(px(20.)).h(px(22.))),
             )
             .when(ready, |el| {
                 el.child(

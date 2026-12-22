@@ -231,7 +231,7 @@ fn about(cx: &App) -> impl IntoElement + use<> {
                 .child(
                     row()
                         .gap(px(16.))
-                        .child(picture::logo(c.text, c.surface).w(px(42.)).h(px(46.)))
+                        .child(picture::logo(c.text).w(px(42.)).h(px(46.)))
                         .child(
                             column()
                                 .child(

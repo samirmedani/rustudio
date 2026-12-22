@@ -3,6 +3,22 @@
 Chaque version est racontée en français, puis en anglais. *Each version is told in French, then in English.*
 Les versions 4 à 6 sont dans l'[historique](docs/history/CHANGELOG-6.md).
 
+## 7.0.1 — 22 décembre 2026
+
+Rustudio change de logo : un R fait de segments, comme les indicateurs de niveau du mixeur.
+
+**Amélioré**
+- **Nouveau logo** : dans la fenêtre, sur le bureau, près de l'horloge et dans l'installateur. Il reste net, même en tout petit.
+- **L'attente se voit mieux** : pendant une installation, le niveau monte et descend dans le logo.
+
+### English
+
+Rustudio has a new logo: an R made of segments, like the level meters of the mixer.
+
+**Improved**
+- **New logo**: in the window, on the desktop, near the clock and in the setup program. It stays sharp, even when very small.
+- **Waiting is easier to see**: during an installation, the level goes up and down in the logo.
+
 ## 7.0.0 — 22 décembre 2026
 
 Rustudio 7.0.0 devient un studio de son et de micro pour Windows : gratuit, libre, et ouvert à toutes les marques. Il ne pilote plus la GoXLR Mini, le MK770, la R5 Ultra ni la C920 : si tu t'en sers, garde la 6.12.

@@ -310,23 +310,23 @@ impl Setup {
         }
     }
 
-    /// The mark, large. Its knob turns as long as something is being done.
+    /// The mark, large. Its level goes up and down as long as something is being done.
     fn mark(&self) -> impl IntoElement + use<> {
-        let (cream, rust) = (rgb(0xfff3e4).into(), rgb(0xd44f28).into());
+        let cream = rgb(0xfff3e4).into();
         let mark = div().absolute().left(px(32.)).top(px(112.)).w(px(156.)).h(px(156.));
-        let paint = move |el: Div, angle: f32| el.child(picture::scaled(cream, rust, angle).size_full());
+        let paint = move |el: Div, level: f32| el.child(picture::lit(cream, level).size_full());
         match self.step {
             Step::Working => mark
                 .with_animation(
-                    "turning",
+                    "wave",
                     Animation::new(Duration::from_millis(1_800)).repeat().with_max_fps(60.),
-                    move |el, x| paint(el, picture::sweep(x)),
+                    move |el, x| paint(el, picture::wave(x)),
                 )
                 .into_any_element(),
-            Step::Done => mark
-                .with_spring("off", SpringAnimation::new(OFF).to(picture::LOWEST).from(0.), paint)
-                .into_any_element(),
-            _ => paint(mark, 0.).into_any_element(),
+            Step::Done => {
+                mark.with_spring("off", SpringAnimation::new(OFF).to(0f32).from(1.), paint).into_any_element()
+            }
+            _ => paint(mark, 1.).into_any_element(),
         }
     }
 }

@@ -26,12 +26,23 @@ pub fn color(index: u8) -> u32 {
     PALETTE[usize::from(index) % PALETTE.len()]
 }
 
-/// The mark, on a square of 64: the stem of the R is a fader, its bowl a knob, its leg the pointer.
-/// Lines have round ends: two points, then a width.
+/// The mark, on a square of 64: an R made of the segments of a level meter.
 pub mod mark {
-    pub const STEM: ([f32; 2], [f32; 2], f32) = ([17., 12.], [17., 52.], 9.);
-    pub const KNOB: ([f32; 2], f32) = ([36., 25.], 15.5);
-    pub const LEG: ([f32; 2], [f32; 2], f32) = ([36., 25.], [49.5, 52.], 9.);
-    /// Cut out of the knob.
-    pub const SLOT: ([f32; 2], [f32; 2], f32) = ([36., 25.], [42.2, 37.4], 4.);
+    /// Rows, from the top, and what each segment covers: its left side, then its right side.
+    pub const ROWS: [&[[f32; 2]]; 5] = [
+        &[[12., 44.]],
+        &[[12., 25.8], [33.5, 50.6]],
+        &[[12., 46.2]],
+        &[[12., 25.8], [30.2, 45.1]],
+        &[[12., 25.8], [36.2, 52.8]],
+    ];
+    /// Top of the first row, and left side of them all.
+    pub const TOP: f32 = 9.;
+    pub const LEFT: f32 = 12.;
+    pub const WIDTH: f32 = 40.8;
+    pub const HEIGHT: f32 = 46.;
+    /// Height of a segment, and from the top of a row to the next one.
+    pub const THICKNESS: f32 = 7.4;
+    pub const STEP: f32 = 9.65;
+    pub const RADIUS: f32 = 1.4;
 }

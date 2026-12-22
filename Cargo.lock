@@ -4411,7 +4411,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-agent"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-audio",
  "rustudio-core",
@@ -4425,7 +4425,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-apo"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-dsp",
  "rustudio-link",
@@ -4436,7 +4436,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-app"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "futures",
  "gpui",
@@ -4455,7 +4455,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-audio"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-dsp",
  "windows 0.62.2",
@@ -4464,7 +4464,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-bench"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-audio",
  "rustudio-core",
@@ -4477,7 +4477,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-core"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-dsp",
  "serde",
@@ -4487,14 +4487,14 @@ dependencies = [
 
 [[package]]
 name = "rustudio-deepfilter"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "realfft",
 ]
 
 [[package]]
 name = "rustudio-dsp"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "nnnoiseless",
  "rustudio-deepfilter",
@@ -4503,7 +4503,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-engine"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-audio",
  "rustudio-core",
@@ -4520,7 +4520,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-link"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-dsp",
  "windows 0.62.2",
@@ -4528,14 +4528,14 @@ dependencies = [
 
 [[package]]
 name = "rustudio-stamp"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "embed-resource",
 ]
 
 [[package]]
 name = "rustudio-system"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "windows 0.62.2",
  "winreg",
@@ -4543,7 +4543,7 @@ dependencies = [
 
 [[package]]
 name = "rustudio-web"
-version = "7.0.0"
+version = "7.0.1"
 dependencies = [
  "rustudio-dsp",
 ]

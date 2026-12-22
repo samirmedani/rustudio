@@ -1,4 +1,4 @@
-//! Rotary knobs: the one of the mark, with its slot and its scale.
+//! Rotary knobs, with their slot and their scale.
 
 use super::control::{Control, Travel};
 use crate::theme::theme;

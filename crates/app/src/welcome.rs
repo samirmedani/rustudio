@@ -77,7 +77,7 @@ impl Render for Welcome {
         let world = &studio(cx).world;
         let output = world.default_device(Flow::Output).map(|d| d.guid.clone());
         let microphone = world.default_device(Flow::Input).is_some() && !world.microphone_denied;
-        let (ink, ground) = (c.text, c.surface);
+        let ink = c.text;
         column()
             .id("welcome")
             .role(Role::Dialog)
@@ -99,8 +99,8 @@ impl Render for Welcome {
                     .gap(px(24.))
                     .child(div().w(px(64.)).h(px(70.)).flex_none().with_spring(
                         "mark",
-                        SpringAnimation::new(SWING).to(0f32).from(-2.4),
-                        move |el, angle| el.child(picture::turned(ink, ground, angle).size_full()),
+                        SpringAnimation::new(SWING).to(1f32).from(0.),
+                        move |el, level| el.child(picture::lit(ink, level).size_full()),
                     ))
                     .child(
                         column()

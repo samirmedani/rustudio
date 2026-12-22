@@ -1,10 +1,7 @@
 //! Icons and names of the programs, as Windows shows them, and the mark of Rustudio.
 
 use crate::studio;
-use gpui::{
-    App, Bounds, Canvas, Global, Hsla, LineCap, PathBuilder, PathStyle, Pixels, RenderImage, SharedString,
-    StrokeOptions, Window, canvas, fill, point, px, size,
-};
+use gpui::{App, Bounds, Canvas, Global, Hsla, RenderImage, SharedString, canvas, fill, point, size};
 use rustudio_audio::com::Com;
 use rustudio_core::apps;
 use rustudio_core::look::mark;
@@ -95,71 +92,37 @@ fn read(path: &Path) -> Option<RenderImage> {
     Some(RenderImage::new(vec![image::Frame::new(image)]))
 }
 
-/// The mark: the stem of the R is a fader, its bowl a knob, its leg the pointer of the knob.
-pub fn logo(ink: Hsla, ground: Hsla) -> Canvas<()> {
-    turned(ink, ground, 0.)
+/// The mark: an R made of the segments of a level meter.
+pub fn logo(ink: Hsla) -> Canvas<()> {
+    lit(ink, 1.)
 }
 
-/// Where the pointer of the mark stands when the knob is at its lowest, in radians. At rest, it is at
-/// its highest.
-pub const LOWEST: f32 = -5.356;
-
-/// The mark with its pointer elsewhere, from `LOWEST` to 0.
-pub fn turned(ink: Hsla, ground: Hsla, angle: f32) -> Canvas<()> {
-    canvas(|_, _, _| {}, move |bounds, (), window, _| paint_logo(bounds, ink, ground, angle, false, window))
+/// The mark, lit from the bottom up to a level that goes from 0 to 1.
+pub fn lit(ink: Hsla, level: f32) -> Canvas<()> {
+    canvas(
+        |_, _, _| {},
+        move |bounds, (), window, _| {
+            // The drawing starts at the corner of its place, and is as high as it.
+            let unit = bounds.size.height / mark::HEIGHT;
+            for (i, segments) in mark::ROWS.iter().enumerate() {
+                let below = (mark::ROWS.len() - 1 - i) as f32;
+                let light = (level * mark::ROWS.len() as f32 - below).clamp(0., 1.);
+                let top = bounds.top() + unit * (i as f32 * mark::STEP);
+                for [left, right] in *segments {
+                    let place = Bounds::new(
+                        point(bounds.left() + unit * (left - mark::LEFT), top),
+                        size(unit * (right - left), unit * mark::THICKNESS),
+                    );
+                    let color = ink.opacity(0.2 + 0.8 * light);
+                    window.paint_quad(fill(place, color).corner_radii(unit * mark::RADIUS));
+                }
+            }
+        },
+    )
 }
 
-/// The same with the scale of the knob, lit as far as the pointer goes.
-pub fn scaled(ink: Hsla, ground: Hsla, angle: f32) -> Canvas<()> {
-    canvas(|_, _, _| {}, move |bounds, (), window, _| paint_logo(bounds, ink, ground, angle, true, window))
-}
-
-/// Place of the pointer while one waits: down and up again, like the needles of a car that starts.
-/// `x` goes from 0 to 1.
-pub fn sweep(x: f32) -> f32 {
-    LOWEST * (0.5 - 0.5 * (x * std::f32::consts::TAU).cos())
-}
-
-fn paint_logo(bounds: Bounds<Pixels>, ink: Hsla, ground: Hsla, angle: f32, scale: bool, window: &mut Window) {
-    // Drawn on a square of 64, of which it fills the middle.
-    let unit = bounds.size.height / px(46.);
-    let at =
-        |[x, y]: [f32; 2]| point(bounds.left() + px((x - 12.) * unit), bounds.top() + px((y - 9.) * unit));
-    let line = |(from, to, width): ([f32; 2], [f32; 2], f32), color: Hsla, window: &mut Window| {
-        let mut path = PathBuilder::default();
-        path.style = PathStyle::Stroke(StrokeOptions {
-            line_width: width * unit,
-            line_cap: LineCap::Round,
-            ..StrokeOptions::default()
-        });
-        path.move_to(at(from));
-        path.line_to(at(to));
-        if let Ok(path) = path.build() {
-            window.paint_path(path, color);
-        }
-    };
-    let (center, radius) = mark::KNOB;
-    let turn = |([x, y], width): ([f32; 2], f32)| {
-        let (sin, cos) = angle.sin_cos();
-        let (x, y) = (x - center[0], y - center[1]);
-        (center, [center[0] + x * cos - y * sin, center[1] + x * sin + y * cos], width)
-    };
-    if scale {
-        let [x, y] = mark::LEG.1;
-        let pointer = (y - center[1]).atan2(x - center[0]) + angle;
-        // Where neither the stem nor the leg stands.
-        for i in 0..7 {
-            let place = (-112. + 24. * i as f32).to_radians();
-            let (sin, cos) = place.sin_cos();
-            let end = |r: f32| [center[0] + r * cos, center[1] + r * sin];
-            let lit = ((pointer - place) * 6.).clamp(0., 1.);
-            line((end(radius + 4.1), end(radius + 7.1), 2.2), ink.opacity(0.22 + 0.7 * lit), window);
-        }
-    }
-    line(mark::STEM, ink, window);
-    line(turn((mark::LEG.1, mark::LEG.2)), ink, window);
-    let side = px(radius * 2. * unit);
-    let knob = Bounds::centered_at(at(center), size(side, side));
-    window.paint_quad(fill(knob, ink).corner_radii(side / 2.));
-    line(turn((mark::SLOT.1, mark::SLOT.2)), ground, window);
+/// Level of the mark while one waits: up and down again, like a sound that comes and goes. `x` goes
+/// from 0 to 1.
+pub fn wave(x: f32) -> f32 {
+    0.5 + 0.5 * (x * std::f32::consts::TAU).cos()
 }
