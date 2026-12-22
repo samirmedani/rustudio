@@ -86,10 +86,16 @@ and closed ten times meanwhile, and other virtual machines ran on the same compu
 | Audio engine of Windows, both effects included | 1.8 % of a core while the sound played, 7.2 MB, no growth |
 | Recordings of 40 seconds without any interruption | 52 of 61 |
 
-Nine recordings had interruptions, 21 in all. Where they come from is not settled: the same measurement on the same machine,
-eleven times with the effects and eleven times without them, 20 seconds each, had none on either side, while an earlier one,
-made as the computer was compiling, had two with the effects and none without. A virtual machine shares its processor, and a
-real computer has not been measured for an hour.
+Nine recordings had interruptions, 21 in all. To know where they come from, the same path was recorded for 20 seconds at a
+time on the Windows 10 machine, in turn with the effects and without them:
+
+| | Recordings | With an interruption |
+| --- | ---: | ---: |
+| With the effects | 39 | 3 |
+| Without the effects | 40 | 1 |
+
+They also happen without Rustudio, then, on virtual machines that share their processor. These numbers are too small to say
+whether the effects add any, and a real computer has not been measured for an hour.
 
 ## Noise reduction
 

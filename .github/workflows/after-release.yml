@@ -2,7 +2,7 @@ name: After publication
 
 # What people go through, with the real GitHub: the previous version is installed with its own setup
 # program, then updates itself. If that fails, the new release becomes a preview, which Rustudio does
-# not offer to anyone, until the cause is found.
+# not offer to anyone, until the cause is found. Run by hand with its tag, it is then offered and tried again.
 
 on:
   workflow_call:
@@ -14,6 +14,9 @@ on:
     inputs:
       from:
         description: Version to start from, such as v7.0.0 (by default, the one before the last)
+        type: string
+      tag:
+        description: Version to offer again, if it was made a preview and the cause is known
         type: string
 
 permissions:
@@ -28,6 +31,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+      - name: Offer it again
+        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+        run: gh release edit "${{ inputs.tag }}" --prerelease=false --latest
       - name: Update as people do
         shell: powershell
         env:

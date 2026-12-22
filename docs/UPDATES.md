@@ -54,6 +54,7 @@ gh attestation verify Rustudio-Setup.exe --repo samirmedani/rustudio
 GitHub Actions then builds the files, installs them on a fresh Windows, repairs them, updates from the last published
 version, breaks an update on purpose to see the previous version come back, removes everything, and only then publishes.
 After publication, a second Windows updates itself from the real release. If that fails, the release becomes a preview,
-which Rustudio does not offer.
+which Rustudio does not offer. Once the cause is known, and if the files are not at fault, run the workflow
+*After publication* with the tag: the version is offered and tried again. Otherwise publish the next version.
 
 To build the same files on your computer: `python scripts/package.py`.

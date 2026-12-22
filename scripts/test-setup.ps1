@@ -95,7 +95,8 @@ function Get-Traces {
     foreach ($key in $uninstall, 'HKLM:\SOFTWARE\Rustudio') { if (Test-Path $key) { $key } }
     $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Rustudio.lnk"
     if (Test-Path $menu) { $menu }
-    if ((Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run').Rustudio) { 'started with the session' }
+    # A new Windows account has no such key yet.
+    if ((Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).Rustudio) { 'started with the session' }
     foreach ($effect in Get-ChildItem 'HKLM:\SOFTWARE\Classes\AudioEngine\AudioProcessingObjects') {
         if ((Get-ItemProperty $effect.PSPath).FriendlyName -like 'Rustudio*') { $effect.Name }
     }
@@ -296,17 +297,17 @@ function Uninstall-All {
     Check (Test-Path "$settings\settings.json") 'the settings of the person stay'
 }
 
-$administrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
-if (-not $administrator) { throw 'This test installs programs: it needs an administrator.' }
-$traces = @(Get-Traces)
-if ($traces) { throw "Rustudio is on this computer: this test would remove it.`n$($traces -join "`n")" }
-if (-not ($Package -or $From)) { throw 'Which version? -Package or -From' }
-$null = New-Item $work -ItemType Directory -Force
-foreach ($name in 'Package', 'Next') {
-    if ($folder = Get-Variable $name -ValueOnly) { Set-Variable $name (Resolve-Path $folder).Path }
-}
-
 try {
+    $administrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+    if (-not $administrator) { throw 'This test installs programs: it needs an administrator.' }
+    $traces = @(Get-Traces)
+    if ($traces) { throw "Rustudio is on this computer: this test would remove it.`n$($traces -join "`n")" }
+    if (-not ($Package -or $From)) { throw 'Which version? -Package or -From' }
+    $null = New-Item $work -ItemType Directory -Force
+    foreach ($name in 'Package', 'Next') {
+        if ($folder = Get-Variable $name -ValueOnly) { Set-Variable $name (Resolve-Path $folder).Path }
+    }
+
     if ($Package) {
         Run "$Package\Rustudio-Setup.exe" '--silent'
         $version = Version-Of $installed
