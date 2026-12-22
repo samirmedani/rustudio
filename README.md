@@ -1,7 +1,6 @@
-# Métriques de Rustudio
+# Downloads of Rustudio
 
-Branche de données, mise à jour toutes les heures par le workflow « Métriques » (`.github/workflows/metrics.yml`
-sur `main`). Ne pas la modifier à la main.
+Written every hour by `.github/workflows/metrics.yml` of the main branch. Nothing here is to be changed by hand.
 
-- `downloads.csv` : un relevé à chaque changement (téléchargements, étoiles, versions), et au moins un par jour.
-- `downloads-light.svg`, `downloads-dark.svg` : le graphique affiché dans le README, en clair et en sombre.
+- `downloads.csv`: one line whenever a figure changes (total, stars, versions), and at least one a day.
+- `downloads-light.svg`, `downloads-dark.svg`: the chart of the README.
