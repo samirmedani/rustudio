@@ -1,8 +1,8 @@
-name: Après publication
+name: After publication
 
-# Le chemin exact des utilisateurs, sur le vrai GitHub : la release précédente est installée avec son installeur,
-# puis son propre updater installe la nouvelle. Si ça échoue, la nouvelle release repasse en pré-version : elle
-# n'est plus proposée par « Mise à jour proposée » tant que le problème n'est pas réglé.
+# What people go through, with the real GitHub: the previous version is installed with its own setup
+# program, then updates itself. If that fails, the new release becomes a preview, which Rustudio does
+# not offer to anyone, until the cause is found.
 
 on:
   workflow_call:
@@ -13,33 +13,35 @@ on:
   workflow_dispatch:
     inputs:
       from:
-        description: "Release de départ (vide : celle d'avant la dernière)"
+        description: Version to start from, such as v7.0.0 (by default, the one before the last)
         type: string
-        required: false
 
 permissions:
   contents: write
 
 jobs:
-  real-update:
-    name: Mise à jour réelle depuis la release précédente
+  update:
+    name: Update from the previous version
     runs-on: windows-latest
     timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
-      - name: Release précédente -> dernière release, comme un utilisateur
-        shell: pwsh
+      - uses: actions/checkout@v7
+      - name: Update as people do
+        shell: powershell
         env:
-          GH_TOKEN: ${{ github.token }}
           FROM: ${{ inputs.from }}
         run: |
-          ./scripts/release-update-test.ps1 -Real -From "$env:FROM"
+          $from = $env:FROM
+          if (-not $from) {
+            $from = gh release list --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[1].tagName'
+          }
+          ./scripts/test-setup.ps1 -From $from
           if ($LASTEXITCODE -eq 3) { exit 0 }
-      - name: En cas d'échec, ne plus proposer la release
+      - name: Stop offering a version that does not install
         if: failure() && inputs.tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release edit "${{ inputs.tag }}" --prerelease -R "${{ github.repository }}"
-          echo "La mise à jour vers ${{ inputs.tag }} a échoué depuis la release précédente : release repassée en pré-version, plus proposée." >> "$GITHUB_STEP_SUMMARY"
         shell: bash
+        run: |
+          gh release edit "${{ inputs.tag }}" --prerelease
+          echo "The update to ${{ inputs.tag }} failed: the release is now a preview, no longer offered." >> "$GITHUB_STEP_SUMMARY"

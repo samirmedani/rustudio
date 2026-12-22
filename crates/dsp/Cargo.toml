@@ -1,0 +1,23 @@
+[package]
+name = "rustudio-dsp"
+description = "The audio processing of Rustudio: filters, dynamics, noise reduction and meters, without any tie to the system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["denoise"]
+# Noise reduction by neural network. The website is built without it.
+denoise = ["dep:nnnoiseless", "dep:rustudio-deepfilter"]
+# Settings read from and written to a file.
+serde = ["dep:serde"]
+
+[dependencies]
+nnnoiseless = { version = "=0.5.1", default-features = false, optional = true }
+rustudio-deepfilter = { workspace = true, optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+name: An idea · Une idée
+description: Something that would make Rustudio better. English or French, as you like.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For an idea that still has to take shape, the [discussions](https://github.com/samirmedani/rustudio/discussions/categories/ideas) are a better place. What Rustudio will not do, and why, is in [CONTRIBUTING.md](https://github.com/samirmedani/rustudio/blob/main/CONTRIBUTING.md#what-rustudio-is-and-is-not).
+
+        *Pour une idée encore floue, les [discussions](https://github.com/samirmedani/rustudio/discussions/categories/ideas) conviennent mieux.*
+  - type: textarea
+    id: need
+    attributes:
+      label: What is missing, or gets in your way · Ce qui te manque ou te gêne
+      placeholder: "I share my computer, and I have to change the output by hand each time."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind · Ce que tu imagines

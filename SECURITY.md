@@ -1,30 +1,40 @@
-# Sécurité
+# Security
 
-Pour signaler une faille, **n'ouvre pas d'issue publique**. Utilise « Report a vulnerability » dans l'onglet
-Security du dépôt (signalement privé). Décris le problème, comment le reproduire et son impact.
+**Found a vulnerability?** Please do not open a public issue. Use
+[*Report a vulnerability*](https://github.com/samirmedani/rustudio/security/advisories/new): only the maintainer sees it.
+Say what is possible, how, and with which version. English or French. You get an answer within a week.
 
-Points sensibles de Rustudio :
+Only the last published version receives corrections.
 
-- **Service sous le compte système** : le moteur écoute seulement sur `127.0.0.1:14565`. Les actions (`POST`) exigent
-  l'en-tête `X-Rustudio: 1` et un hôte `127.0.0.1` ou `localhost`, ce qui bloque les requêtes venues d'une page web.
-  L'appli n'appelle ses commandes (micro et sortie par défaut de Windows) que depuis cette page locale.
-- **Mises à jour** : seule source acceptée, les releases GitHub de ce dépôt
-  (`https://github.com/samirmedani/rustudio/releases/download/`), chaque redirection vérifiée vers les serveurs de
-  fichiers de GitHub. Taille et empreinte SHA-256 comparées à celles annoncées par GitHub ; archive vérifiée
-  (aucun chemin hors du dossier, aucun lien) ; retour arrière automatique si la nouvelle version ne répond pas ;
-  rien ne s'installe sans le clic de l'utilisateur.
-- **Retour à une version précédente** : seulement à la demande de l'utilisateur, confirmée dans l'historique des
-  versions, vers une release publiée de ce dépôt (ni brouillon ni pré-version, 5.0.0 ou plus récente). La release est
-  relue sur GitHub au moment du clic, et l'archive passe les mêmes contrôles qu'une mise à jour ; son manifeste doit
-  annoncer exactement la version demandée. Une mise à jour ordinaire refuse toujours une archive plus ancienne.
-  L'état des réglages est copié avant le retour (`C:\ProgramData\Rustudio\backups`).
-- **Diagnostic** : le rapport « Copier le diagnostic » (`/api/support`) retire numéro de série, nom de PC,
-  nom d'utilisateur, chemins personnels, numéros d'instance USB et adresses IP. Rustudio ne l'envoie jamais : c'est
-  l'utilisateur qui le relit et le colle dans un ticket.
-- **Aucune télémétrie** : les seuls contacts extérieurs sont la lecture de
-  `api.github.com/repos/samirmedani/rustudio/releases/latest` (5 s après le démarrage, puis toutes les 6 heures), de la
-  liste des releases quand tu ouvres l'historique des versions, de la liste de la bibliothèque
-  (`raw.githubusercontent.com/samirmedani/rustudio/main/library/index.json`), et le téléchargement d'une version
-  que tu as acceptée.
+## What Rustudio is allowed to do
 
-*To report a vulnerability, use "Report a vulnerability" in the Security tab. Please do not open a public issue.*
+| Part | Rights | What limits it |
+| --- | --- | --- |
+| Window, agent | Yours, without administrator rights | Only your own programs can talk to the agent |
+| Service `RustudioEngine` | Those of Windows | Stopped most of the time. It accepts six requests, none with a path: say hello, connect a device, give it back, repair, restart the audio service, install a version by its number |
+| Audio effect, in `audiodg.exe` | Those of the audio engine | No network, no file but its shared memory, whose every value is checked |
+
+- Programs, journals and downloads of the service are in folders only administrators can write to.
+- The service asks Windows for the location of system folders, never the environment.
+- The registry changes for a device are one transaction, with the original values kept to give them back.
+
+## Updates
+
+Nothing is installed without a click. The only source is the releases of this repository. Addresses, certificate, size,
+SHA-256 digest, content of the archive and version are all checked, and the previous version comes back if the new one does
+not answer. The detail is in [docs/UPDATES.md](docs/UPDATES.md#what-is-checked).
+
+Each release carries a build attestation: `gh attestation verify Rustudio-Setup.exe --repo samirmedani/rustudio`.
+
+**The programs are not signed yet.** A certificate costs several hundred euros a year. Windows SmartScreen therefore shows a
+warning at the first start, and Smart App Control, on computers where it is on, refuses to run Rustudio.
+
+## Privacy
+
+- The sound never leaves the computer, and nothing is recorded, apart from the short try of your voice you ask for. It stays
+  in memory and disappears with the window.
+- The microphone opens while the window shows its level, while you listen to yourself, and for an instant when you connect it.
+  Windows shows its usual indicator. With the window closed, Rustudio leaves it to your programs.
+- No account, no telemetry, no identifier. The only connection is to GitHub: once a day for the number of the last version,
+  which can be turned off, and to download one you have accepted.
+- The report of the diagnosis contains neither names of devices, nor paths, nor anything about you. You copy it yourself.

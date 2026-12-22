@@ -1,68 +1,52 @@
 name: Release
 
+# A tag « v7.0.0 » on the main branch publishes that version, once its files have been tried.
+
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
-  release:
-    name: Rustudio pour Windows
-    runs-on: windows-latest
-    timeout-minutes: 55
+  package:
+    name: Package
+    uses: ./.github/workflows/package.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  publish:
+    name: Publication
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-python@v6
+          name: Rustudio
+          path: dist
+      - name: Check the digests
+        run: cd dist && sha256sum --check Rustudio.sha256
+      - run: python3 scripts/release_notes.py "$GITHUB_REF_NAME" --out notes.md
+      # Lets anyone check that these files come from this code: gh attestation verify Rustudio-Setup.exe
+      - uses: actions/attest-build-provenance@v4
         with:
-          python-version: "3.12"
-      - name: Tests
-        run: cargo test --locked
-      - name: Catalogue communautaire validé
+          subject-path: dist/*
+      - run: >
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Rustudio ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          dist/Rustudio-Setup.exe dist/Rustudio.zip dist/Rustudio.sha256
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python scripts/check-catalog-test.py
-          python scripts/check-catalog.py --verify-github --public
-      - name: Le tag correspond à la version
-        shell: pwsh
-        run: |
-          $v = (Select-String Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
-          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }}, version du code v$v" }
-      - name: Paquet
-        shell: pwsh
-        run: ./scripts/build-release.ps1
-      - name: Contrat COM de l’effet micro sur buffers silencieux
-        shell: pwsh
-        run: ./scripts/test-micro.ps1
-      - name: Passage depuis GoXLR Mini 4.8.0
-        shell: pwsh
-        run: ./scripts/migration-test.ps1
-      - name: Installation complète sur la machine de test
-        shell: pwsh
-        run: ./scripts/smoke-test.ps1
-      - name: Mise à jour depuis la dernière release publiée (son propre updater, faux GitHub)
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./scripts/release-update-test.ps1
-      - name: Notes de version
-        run: python scripts/release_notes.py "${{ github.ref_name }}" --out dist/notes.md
-      - name: Release GitHub
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/Rustudio-Setup.exe dist/Rustudio.zip dist/Rustudio.sha256 dist/GoXLR-Mini.zip dist/GoXLR-Mini.sha256 --title "Rustudio ${{ github.ref_name }}" --notes-file dist/notes.md
 
   after:
-    name: Après publication
-    needs: release
+    name: After publication
+    needs: publish
     uses: ./.github/workflows/after-release.yml
     with:
       tag: ${{ github.ref_name }}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#e8603a">
+  <mask id="slot" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><path d="M36 25l6.2 12.4" stroke="#000" stroke-width="4" stroke-linecap="round"/></mask>
+  <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round">
+    <path d="M17 12v40"/>
+    <g mask="url(#slot)"><path d="M36 25l13.5 27"/><circle cx="36" cy="25" r="15.5" fill="currentColor" stroke="none"/></g>
+  </g>
+</svg>

@@ -1,147 +1,116 @@
-//! rustudio-engine : moteur de Rustudio.
-//!   rustudio-engine run [--simulate] [--port N] [--data-dir D]   superviseur + moteur (developpement)
-//!   rustudio-engine run --child                                  moteur seul (lance par le superviseur)
-//!   rustudio-engine service                                      point d'entree du service Windows
-//!   rustudio-engine service-install | service-uninstall
-//!   rustudio-engine apply-update                                 (interne) installe une version preparee
-//!   rustudio-engine status | health | version
-//!   rustudio-engine volume <voie> <0-255|NN%> | mute <voie> <on|off> [cible] | scene <nom> | reconnect | update-check
-use rustudio_engine::config::{Config, API_HEADER, VERSION};
-use serde_json::{json, Value};
-use std::sync::atomic::AtomicBool;
-use std::sync::Arc;
+//! Service of Rustudio. It only runs when something needs the rights of Windows: putting the audio
+//! effect on a device, repairing it, installing a version or removing it.
+#![cfg(windows)]
+#![windows_subsystem = "windows"]
 
-fn http(cfg: &Config, method: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
-    let url = format!("http://127.0.0.1:{}{path}", cfg.port);
-    let agent = rustudio_engine::net::agent(std::time::Duration::from_secs(10), 5, &rustudio_engine::net::ua());
-    let r = if method == "GET" {
-        agent.get(&url).call()
-    } else {
-        agent.post(&url).set(API_HEADER, "1").send_json(body.unwrap_or(json!({})))
+mod download;
+mod effect;
+mod files;
+mod install;
+mod legacy;
+mod live;
+mod payload;
+mod privilege;
+mod registry;
+mod server;
+
+use rustudio_audio::Devices;
+use rustudio_audio::Flow;
+use rustudio_audio::com::Com;
+use rustudio_core::protocol::Failure;
+use rustudio_system::log;
+use rustudio_system::shell::{self, Place};
+use std::io;
+use std::path::{Path, PathBuf};
+
+/// Folder of this program.
+fn folder() -> PathBuf {
+    let program = std::env::current_exe().unwrap_or_default();
+    program.parent().map(Path::to_path_buf).unwrap_or_default()
+}
+
+/// The journal lives next to the programs, where only administrators can write: a program of the
+/// person cannot turn it into a trap for the service.
+fn open_log(folder: &Path) {
+    log::open(&folder.join("Logs").join("engine.log"));
+}
+
+const HELP: &str = "\
+rustudio-engine attach output|input {device}   puts the effect on a device
+rustudio-engine detach output|input {device}   gives the device back to Windows
+rustudio-engine repair                         puts back what Windows has undone
+rustudio-engine status                         lists the devices with the effect
+rustudio-engine install <folder>               installs the version next to this program
+rustudio-engine uninstall [--purge] [--spare <process>]";
+
+fn run(arguments: &[String]) -> Result<(), Failure> {
+    let _com = Com::new();
+    let folder = folder();
+    let devices = || Devices::new().map_err(io::Error::from);
+    let target = || match (arguments.get(1).map(String::as_str), arguments.get(2)) {
+        (Some("output"), Some(guid)) => Ok((Flow::Output, guid)),
+        (Some("input"), Some(guid)) => Ok((Flow::Input, guid)),
+        _ => Err(Failure::Other(HELP.to_owned())),
     };
-    match r {
-        Ok(resp) => resp.into_json::<Value>().map_err(|e| e.to_string()),
-        Err(ureq::Error::Status(_, resp)) => Err(resp.into_string().unwrap_or_default()),
-        Err(e) => Err(format!("moteur injoignable : {e}")),
+    match arguments.first().map(String::as_str) {
+        Some("attach") => {
+            let (flow, guid) = target()?;
+            effect::attach(&devices()?, &folder, flow, guid)?;
+        }
+        Some("detach") => {
+            let (flow, guid) = target()?;
+            effect::detach(&devices()?, flow, guid)?;
+        }
+        Some("repair") => println!("{:?}", effect::repair(&devices()?, &folder)?),
+        Some("status") => {
+            for device in effect::state(&folder, &[])? {
+                println!("{device:?}");
+            }
+        }
+        Some("settle") => {
+            open_log(&folder);
+            install::settle(&folder)?;
+        }
+        Some("install") => {
+            let to = PathBuf::from(arguments.get(1).ok_or_else(|| Failure::Other(HELP.to_owned()))?);
+            open_log(&to);
+            install::install(&folder, &to)?;
+        }
+        Some("uninstall") => {
+            let after = |name: &str| arguments.iter().skip_while(|a| *a != name).nth(1);
+            let spare = after("--spare").and_then(|pid| pid.parse().ok());
+            install::uninstall(&folder, spare, arguments.iter().any(|a| a == "--purge"))?;
+        }
+        Some("apply-update") => legacy::apply_update(&folder)?,
+        _ => return Err(Failure::Other(HELP.to_owned())),
+    }
+    Ok(())
+}
+
+/// Any program of the person can change the environment an elevated program receives: the folders it
+/// leads to are asked from Windows itself.
+fn trust_windows_only() {
+    for (name, place) in [
+        ("ProgramData", Place::ProgramData),
+        ("ProgramW6432", Place::ProgramFiles),
+        ("SystemRoot", Place::Windows),
+    ] {
+        // Nothing else runs yet.
+        unsafe { std::env::set_var(name, shell::place(place)) };
     }
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let mut cfg = Config::from_env();
-    let mut rest = vec![];
-    let mut child = false;
-    let has_env = |name: &str| std::env::var_os(name).is_some_and(|v| !v.is_empty());
-    let mut explicit_port = has_env("RUSTUDIO_PORT");
-    let mut explicit_data_dir = has_env("RUSTUDIO_DATA_DIR");
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
-            "--simulate" => cfg.simulate = true,
-            "--child" => child = true,
-            "--port" if i + 1 < args.len() => {
-                cfg.port = args[i + 1].parse().unwrap_or(cfg.port);
-                explicit_port = true;
-                i += 1;
-            }
-            "--data-dir" if i + 1 < args.len() => {
-                cfg.data_dir = args[i + 1].clone().into();
-                explicit_data_dir = true;
-                i += 1;
-            }
-            a => rest.push(a.to_string()),
+    trust_windows_only();
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if arguments.first().is_some_and(|a| a == "service") {
+        if let Err(e) = rustudio_system::service::run(server::serve) {
+            eprintln!("{e}");
         }
-        i += 1;
+        return;
     }
-    if cfg.simulate {
-        if !explicit_port {
-            cfg.port = rustudio_engine::config::SIMULATION_PORT;
-        }
-        if !explicit_data_dir {
-            cfg.data_dir = rustudio_engine::config::simulation_data_dir();
-        }
+    if let Err(failure) = run(&arguments) {
+        log::write(&failure.message());
+        std::process::exit(failure.code());
     }
-    let cmd = rest.first().cloned().unwrap_or_else(|| "run".into());
-    let code = match cmd.as_str() {
-        "run" | "daemon" => {
-            if let Err(message) = cfg.validate_simulation() {
-                eprintln!("{message}");
-                std::process::exit(2);
-            }
-            if child {
-                rustudio_engine::run_engine(cfg)
-            } else {
-                rustudio_engine::supervisor::supervise(cfg, Arc::new(AtomicBool::new(false)));
-                0
-            }
-        }
-        #[cfg(windows)]
-        "service" => match rustudio_engine::service::run_dispatcher() {
-            Ok(()) => 0,
-            Err(e) => {
-                eprintln!("service : {e}");
-                1
-            }
-        },
-        #[cfg(windows)]
-        "service-install" => match rustudio_engine::service::install(&std::env::current_exe().unwrap()) {
-            Ok(()) => {
-                println!("Service Rustudio installé et démarré");
-                0
-            }
-            Err(e) => {
-                eprintln!("{e}");
-                1
-            }
-        },
-        #[cfg(windows)]
-        "service-uninstall" => match rustudio_engine::service::uninstall() {
-            Ok(()) => 0,
-            Err(e) => {
-                eprintln!("{e}");
-                1
-            }
-        },
-        "apply-update" => rustudio_engine::apply::run_apply_update(),
-        #[cfg(windows)]
-        "uninstall" => rustudio_engine::uninstall::run(&args),
-        // Lecture seule du journal Windows des coupures et de la mémoire noyau : ni moteur, ni pilote, ni USB.
-        // « journal 72 » : les 72 dernières heures (24 par défaut).
-        "journal" => {
-            let hours = rest.get(1).and_then(|h| h.parse::<f64>().ok()).filter(|h| *h > 0.0).unwrap_or(24.0);
-            let since = rustudio_engine::config::now_epoch() - hours * 3600.0;
-            let mut v = rustudio_engine::glitches::query(since);
-            v["kernel"] = rustudio_engine::glitches::kernel_now();
-            println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
-            if v["readable"] == true { 0 } else { 1 }
-        }
-        "version" | "--version" => {
-            println!("Rustudio {VERSION}");
-            0
-        }
-        _ => {
-            let a = |n: usize| rest.get(n).cloned().unwrap_or_default();
-            let req: Result<(&str, String, Option<Value>), String> = match cmd.as_str() {
-                "status" => Ok(("GET", "/api/state".into(), None)),
-                "health" => Ok(("GET", "/api/health".into(), None)),
-                "volume" => Ok(("POST", "/api/volume".into(), Some(json!({"channel": a(1), "value": a(2)})))),
-                "mute" => Ok(("POST", "/api/mute".into(), Some(json!({"channel": a(1), "muted": a(2), "target": if rest.len() > 3 { a(3) } else { "all".into() }})))),
-                "scene" => Ok(("POST", "/api/scene".into(), Some(json!({"name": a(1)})))),
-                "reconnect" => Ok(("POST", "/api/reconnect".into(), None)),
-                "update-check" => Ok(("POST", "/api/update-check".into(), None)),
-                _ => Err(format!("commande inconnue : {cmd}")),
-            };
-            match req.and_then(|(m, p, b)| http(&cfg, m, &p, b)) {
-                Ok(v) => {
-                    println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
-                    0
-                }
-                Err(e) => {
-                    eprintln!("{e}");
-                    1
-                }
-            }
-        }
-    };
-    std::process::exit(code);
 }

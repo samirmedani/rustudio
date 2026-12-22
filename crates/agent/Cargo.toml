@@ -1,0 +1,32 @@
+[package]
+name = "rustudio-agent"
+description = "The half of Rustudio that works without a window: volumes, profiles, shortcuts, soundboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "rustudio-agent"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+rustudio-audio.workspace = true
+rustudio-core.workspace = true
+rustudio-dsp = { path = "../dsp", default-features = false }
+rustudio-link.workspace = true
+rustudio-system.workspace = true
+serde_json = "1"
+windows = { workspace = true, features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_RemoteDesktop",
+  "Win32_System_Threading",
+  "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+rustudio-stamp = { path = "../stamp" }
+
+[lints]
+workspace = true

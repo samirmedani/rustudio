@@ -1,21 +1,55 @@
-# Icône Rustudio
+# What Rustudio looks like
 
-Un carré aux coins arrondis, en dégradé bleu vers violet, porte trois curseurs de mixeur blancs à des hauteurs
-différentes. Le dessin est géométrique, sans texte ni effet décoratif, et reste lisible à 16 pixels.
+<p align="center"><img src="../assets/brand/icon.svg" alt="The icon: a cream R made of a fader and a knob, on a tile of rust" width="120"></p>
 
-Les sources sont vectorielles :
+## The idea
 
-- [brand/rustudio.svg](brand/rustudio.svg) : version détaillée (48 pixels et plus, installeur, documentation) ;
-- [brand/rustudio-small.svg](brand/rustudio-small.svg) : version simplifiée pour 16 à 32 pixels (barre des tâches,
-  icône près de l'horloge), avec des curseurs plus épais.
+Metals as they age. Iron turns to rust, copper to verdigris, then come brass and steel. The four colours of Rustudio are
+those, and together they are also the scale of a level meter: steel when almost nothing plays, verdigris when all is well,
+brass when it gets loud, rust near the limit.
 
-Les fichiers livrés en sont des exports : [icon.png](icon.png) (512 × 512), `crates/app/icons/icon.ico` (16 à
-256 pixels, la petite version jusqu'à 32), `crates/app/icons/32x32.png` (icône près de l'horloge) et
-`crates/app/assets/logo.png` (barre latérale). Pour les régénérer :
+| Metal | Colour | Used for |
+| --- | --- | --- |
+| Rust | `#E8603A` | Games, levels near the limit, the main action of a page (`#C94A26`) |
+| Verdigris | `#3FA88F` | Chats, good levels, what works |
+| Brass | `#DCA13C` | Music, loud levels, what needs a look |
+| Steel | `#8F99A8` | Everything else, silence |
 
-```sh
-rsvg-convert -w 512 -h 512 docs/brand/rustudio.svg -o docs/icon.png
-```
+Around them, warm neutrals and nothing else: graphite in the dark theme (`#141312`, `#1B1A18`, text `#EFEBE4`), paper in the
+light one (`#EEEBE5`, `#FAF8F4`, text `#1D1B19`).
 
-Couleurs : bleu `#3A86FF`, indigo `#5B5CF6`, violet `#9B4CF2`, curseurs blancs. L'interface reprend le bleu
-système `#0071E3` pour les actions.
+## The mark
+
+An R made of the two things one touches on a mixing desk. Its stem is a fader, its bowl a knob, its leg the pointer of the knob.
+It is drawn with round lines on a square of 64 (`crates/core/src/look.rs`), so that the window, the icon near the clock and
+the message on screen all show the same one.
+
+- [icon.svg](../assets/brand/icon.svg): the icon, with the ticks of the knob, from 48 pixels.
+- [icon-small.svg](../assets/brand/icon-small.svg): the same without them, up to 32 pixels.
+- [mark.svg](../assets/brand/mark.svg): the mark alone, in one colour.
+- [logo.svg](../assets/brand/logo.svg) and [logo-dark.svg](../assets/brand/logo-dark.svg): the mark and the name.
+
+Leave a free space around the mark as wide as its stem. Do not tilt it, outline it or change its colours. The name is written
+*Rustudio*, with a single capital.
+
+## The letters
+
+[Sofia Sans](https://github.com/lettersoup/Sofia-Sans), in four weights: it stays legible at 12 pixels, and its digits can all
+have the same width, which matters when numbers move. Five sizes are enough: 12, 14, 16, 22 and 34.
+
+## The window
+
+It borrows from the desks one finds in studios, not from dashboards.
+
+- One continuous panel cut by thin lines, instead of cards floating next to each other.
+- Names are on coloured plates, like the tape sound engineers stick under their faders.
+- A program is a line, and this line is its fader.
+- One main action per page. Colour says something, or it is not there.
+- What moves is sound. Everything else changes at once, or in less than a fifth of a second.
+
+## Words
+
+Short sentences, everyday words. A message says what happens, then what to do. Titles have one capital, at the start. No
+exclamation, no jargon, no promise.
+
+After a change of the drawings, `python scripts/brand.py icons` makes every file again.

@@ -1,43 +1,32 @@
 [workspace]
-resolver = "2"
-members = ["crates/core", "crates/goxlr", "crates/attack-shark", "crates/cooler-master", "crates/logitech-c920", "crates/windows-mic", "crates/micro-apo", "crates/engine", "crates/app", "crates/setup", "crates/windows-desktop"]
-default-members = ["crates/core", "crates/goxlr", "crates/attack-shark", "crates/cooler-master", "crates/logitech-c920", "crates/windows-mic", "crates/micro-apo", "crates/engine", "crates/windows-desktop"]
+resolver = "3"
+members = ["crates/*"]
 
 [workspace.package]
-version = "6.12.0"
-edition = "2021"
+version = "7.0.0"
+edition = "2024"
 license = "MIT"
 repository = "https://github.com/samirmedani/rustudio"
-rust-version = "1.85"
+rust-version = "1.100"
 
 [workspace.dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
-indexmap = { version = "2", features = ["serde"] }
+rustudio-dsp = { path = "crates/dsp" }
+rustudio-deepfilter = { path = "crates/deepfilter" }
+rustudio-link = { path = "crates/link" }
+rustudio-audio = { path = "crates/audio" }
 rustudio-core = { path = "crates/core" }
-rustudio-goxlr = { path = "crates/goxlr" }
-rustudio-attack-shark = { path = "crates/attack-shark" }
-rustudio-cooler-master = { path = "crates/cooler-master" }
-rustudio-logitech-c920 = { path = "crates/logitech-c920" }
-rustudio-windows-mic = { path = "crates/windows-mic" }
+rustudio-system = { path = "crates/system" }
+windows = "0.62.2"
 
-# Développement en direct sur le PC (private/live-pc.mjs) : dépendances optimisées une fois, puis seule l'appli
-# se recompile, sans optimisation et en incrémental : environ 3 s, 5 s jusqu'à la fenêtre relancée.
-[profile.live]
-inherits = "dev"
-opt-level = 0
-debug = false
-incremental = true
-
-[profile.live.package."*"]
-opt-level = 3
-
-# calcul de la voix (aperçu avant/après) : aussi rapide qu'en version stable
-[profile.live.package.rustudio-core]
-opt-level = 3
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "allow"
 
 [profile.release]
 opt-level = 3
 lto = "fat"
 codegen-units = 1
 strip = true
+
+# Audio tests process minutes of sound: optimised, with overflow checks.
+[profile.test]
+opt-level = 2

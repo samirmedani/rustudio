@@ -1,0 +1,17 @@
+[package]
+name = "rustudio-web"
+description = "The equalizer of Rustudio on a web page, for the demonstration of the website"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rustudio-dsp = { path = "../dsp", default-features = false }
+
+[lints]
+workspace = true

@@ -1,27 +1,40 @@
 #!/usr/bin/env python3
-"""Notes d'une version, tirees de CHANGELOG.md.
+"""Notes of a version for its GitHub release, taken from CHANGELOG.md.
 
-    python3 scripts/release_notes.py v4.1.0                  -> sortie standard
-    python3 scripts/release_notes.py v4.1.0 --out notes.md   -> fichier UTF-8 (a utiliser sous Windows)
+    python scripts/release_notes.py v7.0.0 [--out notes.md]
+
+Rustudio shows the same text before an update: French first, then what follows « ### English ».
 """
+import argparse
 import re
 import sys
 from pathlib import Path
 
-args = sys.argv[1:]
-out = None
-if "--out" in args:
-    i = args.index("--out")
-    out = args[i + 1]
-    del args[i:i + 2]
-tag = args[0].lstrip("v")
-text = Path(__file__).resolve().parent.parent.joinpath("CHANGELOG.md").read_text(encoding="utf-8")
-m = re.search(r"^## \[?" + re.escape(tag) + r"\]?[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
-if not m:
-    sys.exit(f"Version {tag} absente de CHANGELOG.md")
-notes = m.group(1).strip().replace("\r\n", "\n") + "\n"
-if out:
-    Path(out).write_text(notes, encoding="utf-8", newline="\n")
-else:
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stdout.write(notes)
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def notes(version, text):
+    section = re.search(rf"^## {re.escape(version)}\b[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    if not section:
+        sys.exit(f"CHANGELOG.md says nothing about {version}")
+    french, english, rest = section[1].partition("### English")
+    if not english or not french.strip() or not rest.strip():
+        sys.exit(f"{version} must be told in French, then in English after « ### English »")
+    return f"> [English version below](#english)\n\n{french.strip()}\n\n{english}\n\n{rest.strip()}\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("tag")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    text = notes(args.tag.removeprefix("v"), ROOT.joinpath("CHANGELOG.md").read_text(encoding="utf-8"))
+    if args.out:
+        args.out.write_text(text, encoding="utf-8", newline="\n")
+    else:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.write(text)
+
+
+if __name__ == "__main__":
+    main()

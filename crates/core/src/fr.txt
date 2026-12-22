@@ -1,0 +1,1182 @@
+# English text, then its French version after a tab. Keep the « {} » blanks, and use a non-breaking
+# space before « : ; ? ! % » » and after « « ».
+
+# Families of programs
+Games
+	Jeux
+Chat
+	Voix
+Media
+	Médias
+Other
+	Autres
+
+# Voices
+Natural
+	Naturelle
+Your own voice, at the right level.
+	Ta voix, au bon niveau.
+Clear
+	Claire
+Easy to understand in games and calls.
+	Facile à comprendre en jeu et en appel.
+Broadcast
+	Radio
+Full and close, for streaming.
+	Pleine et proche, pour le direct.
+Warm
+	Chaude
+Round and soft, for long talks.
+	Ronde et douce, pour parler longtemps.
+Headset
+	Micro-casque
+Gives body to a small microphone.
+	Redonne du corps à un petit micro.
+Noisy room
+	Pièce bruyante
+Keyboard, fan, people: only you remain.
+	Clavier, ventilateur, gens : il ne reste que toi.
+
+# Equalizer curves
+Flat
+	Neutre
+The sound as it was made.
+	Le son tel qu'il a été fait.
+Bass
+	Basses
+Deep and full, voices stay clear.
+	Profond et plein, les voix restent claires.
+Steps
+	Pas
+Steps, reloads and directions come forward.
+	Pas, rechargements et directions passent devant.
+Cinema
+	Cinéma
+Wide and powerful, for films and story games.
+	Ample et puissant, pour les films et les jeux d'aventure.
+Voices
+	Paroles
+Calls, podcasts and videos: every word is clear.
+	Appels, podcasts et vidéos : chaque mot est net.
+Music
+	Musique
+A warm base and airy details.
+	Une base chaude et des détails aérés.
+Bright
+	Éclat
+Wakes up dull headphones and speakers.
+	Réveille un casque ou des enceintes trop ternes.
+Soft
+	Doux
+Nothing sharp, for long sessions.
+	Rien d'agressif, pour les longues sessions.
+Night
+	Nuit
+Explosions calm down and whispers stay audible.
+	Les explosions se calment, les murmures restent audibles.
+
+# What went wrong
+This device is not connected.
+	Ce périphérique n'est pas branché.
+Windows does not accept audio effects on this device.
+	Windows n'accepte pas d'effet audio sur ce périphérique.
+Windows did not give the permission.
+	Windows n'a pas donné l'autorisation.
+The Rustudio service does not answer. Install Rustudio again to repair it.
+	Le service de Rustudio ne répond pas. Réinstalle Rustudio pour le réparer.
+GitHub cannot be reached. Check your connection.
+	GitHub est injoignable. Vérifie ta connexion.
+This version is not available any more.
+	Cette version n'est plus disponible.
+The downloaded file is not the published one. Nothing was installed.
+	Le fichier téléchargé n'est pas celui qui a été publié. Rien n'a été installé.
+Not enough free space on the disk.
+	Il n'y a pas assez de place sur le disque.
+This version does not start on this computer.
+	Cette version ne démarre pas sur cet ordinateur.
+Windows cannot read this audio file.
+	Windows ne sait pas lire ce fichier audio.
+This file is not a Rustudio backup.
+	Ce fichier n'est pas une sauvegarde de Rustudio.
+The soundboard is full.
+	La table de sons est pleine.
+
+# Icon near the clock and messages on screen
+Windows sounds
+	Sons de Windows
+Open Rustudio
+	Ouvrir Rustudio
+Mute the microphone
+	Couper le micro
+Output
+	Sortie
+Profile
+	Profil
+Quit
+	Quitter
+Microphone
+	Micro
+Microphone muted
+	Micro coupé
+Muted
+	Coupé
+On
+	Activé
+Off
+	Désactivé
+More game
+	Plus de jeu
+More chat
+	Plus de voix
+Balanced
+	Équilibré
+Monitoring
+	Écoute du micro
+Equalizer
+	Égaliseur
+Not installed on this output
+	Pas encore installé sur cette sortie
+Everyday
+	Tous les jours
+
+# Words found everywhere
+Add
+	Ajouter
+Cancel
+	Annuler
+Close
+	Fermer
+Delete
+	Supprimer
+Done
+	Terminé
+Install
+	Installer
+More choices
+	Plus de choix
+Name
+	Nom
+Open
+	Ouvrir
+Repair
+	Réparer
+Save
+	Enregistrer
+Shortcut
+	Raccourci
+Stop
+	Arrêter
+Try again
+	Réessayer
+Update
+	Mettre à jour
+Volume
+	Volume
+Automatic
+	Automatique
+Colour
+	Couleur
+Left
+	Gauche
+Right
+	Droite
+In use
+	En service
+Unplugged
+	Débranché
+No microphone is connected.
+	Aucun micro n'est branché.
+No sound output is connected.
+	Aucune sortie audio n'est branchée.
+Windows does not let programs use the microphone.
+	Windows ne laisse pas les programmes utiliser le micro.
+Windows does not run the effect of this device any more.
+	Windows ne fait plus tourner l'effet de ce périphérique.
+Equalizer APO also works on this device: both settings add up.
+	Equalizer APO agit aussi sur ce périphérique : les deux réglages s'ajoutent.
+Getting ready…
+	Préparation…
+
+# Window
+Mixer
+	Mixeur
+Outputs
+	Sorties
+Sounds
+	Sons
+Profiles
+	Profils
+Shortcuts
+	Raccourcis
+Diagnosis
+	Diagnostic
+Settings
+	Réglages
+Minimize
+	Réduire
+Maximize
+	Agrandir
+Restore
+	Restaurer
+Manage profiles…
+	Gérer les profils…
+Microphone on
+	Micro ouvert
+Waiting for the key
+	En attente de la touche
+Rustudio is starting…
+	Rustudio démarre…
+Rustudio has just been updated. Close this window, then open it again.
+	Rustudio vient d'être mis à jour. Ferme cette fenêtre, puis rouvre-la.
+Rustudio {} is there. See what is new.
+	Rustudio {} est là. Voir les nouveautés.
+The new version is on its way
+	La nouvelle version est en route
+Installing…
+	Installation…
+Rustudio is about to restart
+	Rustudio va redémarrer
+The update was not installed. {}
+	La mise à jour n'a pas été installée. {}
+Nothing needed to be repaired.
+	Rien n'avait besoin d'être réparé.
+One device repaired.
+	Un périphérique réparé.
+{} devices repaired.
+	{} périphériques réparés.
+The sound of Windows has started again.
+	Le son de Windows est reparti.
+Your settings are saved in this file.
+	Tes réglages sont enregistrés dans ce fichier.
+Your settings are back.
+	Tes réglages sont de retour.
+The settings file was damaged. The previous one is in use.
+	Le fichier des réglages était abîmé. Le précédent a pris sa place.
+
+# Welcome
+Welcome to Rustudio
+	Bienvenue dans Rustudio
+What plays on this computer is already on the mixer. Where do you start?
+	Ce qui joue sur cet ordinateur est déjà dans le mixeur. Par où commencer ?
+My voice
+	Ma voix
+Speak for a few seconds: Rustudio sets your microphone for you.
+	Parle quelques secondes : Rustudio règle ton micro pour toi.
+My headphones
+	Mon casque
+Thousands of models have a correction that gives them back their balance.
+	Des milliers de modèles ont une correction qui leur rend leur équilibre.
+The mixer
+	Le mixeur
+Games, chat and music, each with its own volume.
+	Jeux, voix et musique, chacun avec son volume.
+No account, no telemetry: everything stays on this computer.
+	Pas de compte, pas de télémétrie : tout reste sur cet ordinateur.
+You come from Rustudio 6
+	Tu viens de Rustudio 6
+Your headphone equalizer and your microphone settings can come along.
+	L'égaliseur de ton casque et les réglages de ton micro peuvent suivre.
+Take them along
+	Les reprendre
+They are here
+	Ils sont là
+
+# Mixer
+Nothing is playing.
+	Aucun son en ce moment.
+Volume: {}
+	Volume : {}
+Mute
+	Couper le son
+Turn the sound back on
+	Remettre le son
+Back to 100%
+	Revenir à 100 %
+Family
+	Famille
+Plays on
+	Joue sur
+Output of this family
+	Sortie de cette famille
+The one chosen in Windows
+	Celle choisie dans Windows
+Default output
+	Sortie par défaut
+Default
+	Par défaut
+Unplugged output
+	Sortie débranchée
+Balance between games and chat
+	Équilibre entre le jeu et les voix
+Microphone in use
+	Micro utilisé
+Sound output
+	Sortie audio
+Style of your voice
+	Style de ta voix
+Choose a style
+	Choisis un style
+Untouched voice
+	Voix d'origine
+Choose a curve
+	Choisis une courbe
+Untouched sound
+	Son d'origine
+Custom settings
+	Réglages personnels
+Hear myself
+	M'entendre
+Hear your own microphone in your headphones.
+	Entends ton propre micro dans ton casque.
+You hear yourself {} ms later.
+	Tu t'entends {} ms plus tard.
+
+# Microphone
+Processing of this microphone
+	Traitement de ce micro
+Turns everything below on or off, to compare.
+	Active ou coupe tout ce qui suit, pour comparer.
+Open the Windows settings
+	Ouvrir les paramètres Windows
+While its microphone is open, a Bluetooth headset plays everything in phone quality.
+	Tant que son micro est ouvert, un casque Bluetooth joue tout en qualité téléphone.
+Try this microphone
+	Essayer ce micro
+Hear myself · {}
+	M'entendre · {}
+Volume of your own voice
+	Volume de ta propre voix
+Record a try
+	Enregistrer un essai
+Record another try
+	Enregistrer un autre essai
+Say a few words, then listen to them before and after the processing.
+	Dis quelques mots, puis écoute-les avant et après le traitement.
+Stop · {} s
+	Arrêter · {} s
+Before
+	Avant
+After
+	Après
+Nobody speaks
+	Personne ne parle
+Too quiet
+	Trop faible
+Good level
+	Bon niveau
+Too loud
+	Trop fort
+Measure my voice
+	Mesurer ma voix
+Measure again
+	Mesurer à nouveau
+Fifteen seconds to adapt every style to your voice, your microphone and your room.
+	Quinze secondes pour adapter chaque style à ta voix, à ton micro et à ta pièce.
+My voices
+	Mes voix
+Save this voice
+	Enregistrer cette voix
+Save this voice…
+	Enregistrer cette voix…
+Name of the voice
+	Nom de la voix
+Delete “{}”
+	Supprimer « {} »
+Gain
+	Gain
+Low cut
+	Coupe-bas
+Noise
+	Bruit
+Gate
+	Porte
+Tone
+	Timbre
+De-esser
+	Dé-esseur
+Compressor
+	Compresseur
+Steady level
+	Niveau constant
+Output level
+	Niveau de sortie
+Shaped
+	Modelé
+Brings your voice to the right level before everything else.
+	Amène ta voix au bon niveau avant tout le reste.
+Removes what lies under the voice: rumble, knocks on the desk, breath.
+	Retire ce qui traîne sous la voix : grondements, coups sur le bureau, souffle.
+Keeps the voice and removes the rest: fan, keyboard, street, other voices far away.
+	Garde la voix et retire le reste : ventilateur, clavier, rue, voix lointaines.
+Lowers the microphone when nobody speaks. The two lines on the voice show its threshold.
+	Baisse le micro quand personne ne parle. Les deux lignes sur la voix montrent son seuil.
+The colour of the voice.
+	La couleur de la voix.
+Softens “s” and “sh” when they hurt, and only then.
+	Adoucit les « s » et les « ch » quand ils piquent, et seulement là.
+Brings loud and quiet words closer: the voice stays present.
+	Rapproche les mots forts et les mots faibles : la voix reste présente.
+Keeps the same loudness from one sentence to the next, even when you move.
+	Garde la même force d'une phrase à l'autre, même quand tu bouges.
+Last volume. The limiter holds back the shouts before they saturate.
+	Dernier volume. Le limiteur retient les cris avant qu'ils ne saturent.
+Depth
+	Profondeur
+How much quieter it gets when nobody speaks.
+	De combien le son baisse quand personne ne parle.
+Hold
+	Maintien
+How long it stays open after the last word.
+	Combien de temps elle reste ouverte après le dernier mot.
+Release
+	Relâche
+How long it takes to close.
+	Le temps qu'elle met à se fermer.
+How fast it lets go.
+	En combien de temps il relâche.
+Ratio
+	Ratio
+How firmly the loudest words are held back.
+	Avec quelle fermeté les mots les plus forts sont retenus.
+Knee
+	Coude
+How gently it starts to act around the threshold.
+	Avec quelle douceur il se met à agir autour du seuil.
+Attack
+	Attaque
+How fast it holds a loud word back.
+	En combien de temps il retient un mot fort.
+Make-up
+	Compensation
+Gain added afterwards, for what was held back.
+	Gain ajouté ensuite, pour rattraper ce qui a été retenu.
+Reach
+	Portée
+How far it may raise or lower your voice.
+	De combien il peut monter ou baisser ta voix.
+Ceiling
+	Plafond
+Your voice never goes above this level.
+	Ta voix ne dépasse jamais ce niveau.
+Channels of the microphone
+	Canaux du micro
+Both
+	Les deux
+Stereo
+	Stéréo
+Kind of noise reduction
+	Type de réduction du bruit
+Precise
+	Précise
+Your voice leaves 30 ms later, and nothing but your voice.
+	Ta voix part 30 ms plus tard, et rien que ta voix.
+Quick
+	Rapide
+Your voice leaves 10 ms later. Loud noises are less well removed.
+	Ta voix part 10 ms plus tard. Les bruits forts sont moins bien retirés.
+This processor is not fast enough for the precise reduction.
+	Ce processeur n'est pas assez rapide pour la réduction précise.
+
+# Measuring the voice
+Settle in as usual, at your usual distance from the microphone. First a short silence, then a few sentences: fifteen seconds in all. The recording stays on this computer, and disappears right after.
+	Installe-toi comme d'habitude, à ta distance habituelle du micro. D'abord un court silence, puis quelques phrases : quinze secondes en tout. L'enregistrement reste sur cet ordinateur, et disparaît juste après.
+Start
+	Commencer
+Keep quiet for a moment…
+	Garde le silence un instant…
+Rustudio listens to the noise of the room.
+	Rustudio écoute le bruit de la pièce.
+Now speak as usual
+	Maintenant, parle normalement
+Say whatever you like, or read this text:
+	Dis ce que tu veux, ou lis ce texte :
+This morning I made some coffee, opened the window and listened to the street wake up. Six sparrows were squabbling over a crust of bread. I told myself: this is what a good day sounds like.
+	Ce matin, j'ai fait du café, ouvert la fenêtre et écouté la rue se réveiller. Six moineaux se chamaillaient pour un bout de pain. Je me suis dit : voilà à quoi ressemble une bonne journée.
+Not quite
+	Pas tout à fait
+Start again
+	Recommencer
+Nothing came from the microphone. Is it switched on, and is it the right one?
+	Rien n'est venu du micro. Est-il allumé, et est-ce le bon ?
+That was a little short. Read the text to the end, at your usual volume.
+	C'était un peu court. Lis le texte jusqu'au bout, à ton volume habituel.
+The room is almost as loud as your voice. Come closer to the microphone, or turn off what makes noise.
+	La pièce est presque aussi forte que ta voix. Rapproche-toi du micro, ou éteins ce qui fait du bruit.
+Your voice saturates before it reaches Windows. Turn down the gain of the microphone or of its box.
+	Ta voix sature avant d'arriver dans Windows. Baisse le gain du micro ou de son boîtier.
+Your voice
+	Ta voix
+A little low: raised by {}.
+	Un peu basse : remontée de {}.
+A little loud: lowered by {}.
+	Un peu forte : baissée de {}.
+Just right.
+	Juste comme il faut.
+Your room
+	Ta pièce
+Very quiet: hardly anything to remove.
+	Très calme : presque rien à retirer.
+Quiet enough. What remains will be removed.
+	Assez calme. Ce qui reste sera retiré.
+Noisy: the noise reduction will work hard.
+	Bruyante : la réduction du bruit aura du travail.
+Your tone
+	Ton timbre
+Natural: nothing to correct.
+	Naturel : rien à corriger.
+Slightly coloured by the microphone and the room: corrected.
+	Un peu coloré par le micro et la pièce : corrigé.
+How do you want to sound?
+	Quelle voix veux-tu ?
+Each style now fits your voice. You can change your mind at any time.
+	Chaque style est maintenant adapté à ta voix. Tu peux changer d'avis à tout moment.
+
+# Outputs
+Use this output
+	Utiliser cette sortie
+Go back to the best one
+	Revenir à la meilleure
+When an output is plugged in again, Rustudio goes back to the highest one of this list. Drag them to change the order.
+	Quand une sortie est rebranchée, Rustudio revient à la plus haute de cette liste. Fais-les glisser pour changer l'ordre.
+Volume of this output
+	Volume de cette sortie
+Sound of this output
+	Son de cette sortie
+Turns the equalizer and all that follows on or off, to compare.
+	Active ou coupe l'égaliseur et tout ce qui suit, pour comparer.
+One of your curves
+	Une de tes courbes
+Name of the curve
+	Nom de la courbe
+Save this curve
+	Enregistrer cette courbe
+Save this curve…
+	Enregistrer cette courbe…
+Import a curve…
+	Importer une courbe…
+Equalizer APO, Peace, AutoEq
+	Equalizer APO, Peace, AutoEq
+Import
+	Importer
+No equalizer was found in this file.
+	Aucun égaliseur trouvé dans ce fichier.
+Headphone correction
+	Correction du casque
+Choose your model…
+	Choisis ton modèle…
+Remove the correction
+	Retirer la correction
+Model of your headphones
+	Modèle de ton casque
+Every model colours the sound in its own way. Measurements made by the community give yours back its balance.
+	Chaque modèle colore le son à sa façon. Des mesures faites par la communauté rendent au tien son équilibre.
+Type a few letters of the name.
+	Tape quelques lettres du nom.
+No measurement of this model. Try a shorter name.
+	Aucune mesure de ce modèle. Essaie un nom plus court.
+measured by {}
+	mesuré par {}
+Even volume
+	Volume régulier
+Quiet passages come up, loud ones calm down.
+	Les passages faibles remontent, les forts se calment.
+Left and right
+	Gauche et droite
+Balance between left and right
+	Équilibre entre la gauche et la droite
+Mono
+	Mono
+Both ears hear everything: for one earbud, or a single speaker.
+	Les deux oreilles entendent tout : pour un seul écouteur, ou une seule enceinte.
+
+# Points of an equalizer
+Drag a point to shape the sound. The wheel changes its width, a double click adds one.
+	Fais glisser un point pour modeler le son. La molette change sa largeur, un double-clic en ajoute un.
+Drag a point to shape your voice. The wheel changes its width.
+	Fais glisser un point pour modeler ta voix. La molette change sa largeur.
+Add a point
+	Ajouter un point
+Remove this point
+	Retirer ce point
+Shape
+	Forme
+Bell
+	Cloche
+Low shelf
+	Plateau grave
+High shelf
+	Plateau aigu
+High cut
+	Coupe-haut
+Notch
+	Coupe-bande
+Frequency
+	Fréquence
+Sharpness
+	Finesse
+Low, it touches everything around. High, almost nothing else.
+	Basse, elle touche tout ce qui est autour. Haute, presque rien d'autre.
+
+# Soundboard
+Add sounds
+	Ajouter des sons
+Adding…
+	Ajout…
+Drop your sounds here
+	Dépose tes sons ici
+MP3, WAV, FLAC, AAC, or the sound of a video. One press plays them in your headphones and in your microphone.
+	MP3, WAV, FLAC, AAC, ou le son d'une vidéo. Un appui les joue dans ton casque et dans ton micro.
+Only the first five minutes of “{}” are kept.
+	Seules les cinq premières minutes de « {} » sont gardées.
+{}: {}
+	{} : {}
+Volume in your headphones
+	Volume dans ton casque
+Into my microphone
+	Dans mon micro
+The people you talk to hear your sounds too.
+	Les gens à qui tu parles entendent aussi tes sons.
+Volume in the microphone
+	Volume dans le micro
+Nobody else hears your sounds yet: Rustudio is not installed on “{}”.
+	Personne d'autre n'entend encore tes sons : Rustudio n'est pas installé sur « {} ».
+Install it
+	L'installer
+Stop all
+	Tout arrêter
+Edit…
+	Modifier…
+Sound
+	Son
+Name of the sound
+	Nom du son
+Already set so that all your sounds are as loud.
+	Déjà réglé pour que tous tes sons soient aussi forts.
+Play in a loop
+	Jouer en boucle
+A second press stops it
+	Un second appui l'arrête
+Off, each press starts the sound again.
+	Désactivé, chaque appui relance le son.
+Listen
+	Écouter
+{} s
+	{} s
+Rust
+	Rouille
+Brass
+	Laiton
+Olive
+	Olive
+Verdigris
+	Vert-de-gris
+Sky
+	Ciel
+Lavender
+	Lavande
+Rose
+	Rose
+Steel
+	Acier
+
+# Profiles
+New profile
+	Nouveau profil
+It starts as a copy of the one in use.
+	Il commence comme une copie de celui en service.
+Name of the profile
+	Nom du profil
+Use this profile
+	Utiliser ce profil
+Delete this profile
+	Supprimer ce profil
+Delete “{}”?
+	Supprimer « {} » ?
+Its volumes, its voice and its curves go with it.
+	Ses volumes, sa voix et ses courbes partent avec lui.
+Chosen by hand
+	Choisi à la main
+Starts by itself
+	Se lance tout seul
+When one of these programs comes to the front. Once it is closed, the profile before it comes back.
+	Quand un de ces programmes passe au premier plan. Une fois qu'il est fermé, le profil d'avant revient.
+Add a program…
+	Ajouter un programme…
+Remove “{}”
+	Retirer « {} »
+Open now
+	Ouverts en ce moment
+No other program is open.
+	Aucun autre programme n'est ouvert.
+Choose a file…
+	Choisir un fichier…
+This file is not a program.
+	Ce fichier n'est pas un programme.
+Changes devices
+	Change les périphériques
+Windows uses these as soon as the profile starts.
+	Windows les utilise dès que le profil se lance.
+Leave as it is
+	Ne pas changer
+{} (unplugged)
+	{} (débranché)
+What it holds
+	Ce qu'il contient
+Whatever you change in the other pages belongs to the profile in use, and comes back with it.
+	Tout ce que tu changes dans les autres pages appartient au profil en service, et revient avec lui.
+
+# Shortcuts
+Choose…
+	Choisir…
+Press the keys…
+	Appuie sur les touches…
+Add Ctrl, Alt or Win
+	Ajoute Ctrl, Alt ou Win
+Another program already uses these keys.
+	Un autre programme utilise déjà ces touches.
+“{}” no longer has a shortcut: these were its keys.
+	« {} » n'a plus de raccourci : c'étaient ses touches.
+Remove this shortcut
+	Retirer ce raccourci
+Hold to talk
+	Maintenir pour parler
+The microphone stays closed the rest of the time.
+	Le micro reste fermé le reste du temps.
+Hold to be silent
+	Maintenir pour se taire
+To cough, or to answer the door.
+	Pour tousser, ou répondre à la porte.
+Quieter
+	Moins fort
+Louder
+	Plus fort
+{} louder
+	{} : plus fort
+{} quieter
+	{} : moins fort
+Mute {}
+	{} : couper
+Next output
+	Sortie suivante
+Headphones, speakers… in the order of your list.
+	Casque, enceintes… dans l'ordre de ta liste.
+Equalizer on or off
+	Égaliseur activé ou non
+Stop all sounds
+	Arrêter tous les sons
+To give a sound its own shortcut, right-click on its pad.
+	Pour donner un raccourci à un son, fais un clic droit sur sa plaquette.
+Window
+	Fenêtre
+
+# Keys
+Shift
+	Maj
+Left Shift
+	Maj gauche
+Right Shift
+	Maj droite
+Left Ctrl
+	Ctrl gauche
+Right Ctrl
+	Ctrl droite
+Left Alt
+	Alt gauche
+Right Alt
+	Alt droite
+Backspace
+	Retour
+Enter
+	Entrée
+Space
+	Espace
+Insert
+	Inser
+Del
+	Suppr
+Home
+	Début
+End
+	Fin
+Page up
+	Page préc.
+Page down
+	Page suiv.
+Middle button
+	Clic du milieu
+Mouse 4
+	Souris 4
+Mouse 5
+	Souris 5
+
+# Diagnosis
+Everything works
+	Tout fonctionne
+Everything works, with a few things to know
+	Tout fonctionne, avec quelques points à savoir
+One thing keeps the sound from passing
+	Une chose empêche le son de passer
+{} things keep the sound from passing
+	{} choses empêchent le son de passer
+Check and repair
+	Vérifier et réparer
+Puts back every volume, every output and every effect as you have set them.
+	Remet chaque volume, chaque sortie et chaque effet comme tu les as réglés.
+Copy the report
+	Copier le rapport
+A few lines to paste when you ask for help. They name no device and no program.
+	Quelques lignes à coller quand tu demandes de l'aide. Elles ne nomment ni périphérique ni programme.
+The report is in the clipboard.
+	Le rapport est dans le presse-papiers.
+{} at {}
+	{} à {}
+Programs
+	Programmes
+None plays anything for now
+	Aucun ne joue pour l'instant
+One plays something
+	Un seul joue du son
+{} play something
+	{} jouent du son
+Equalizer and voice
+	Égaliseur et voix
+On no device: only the volumes are in your hands
+	Sur aucun périphérique : tu ne règles que les volumes
+On one device
+	Sur un périphérique
+On {} devices
+	Sur {} périphériques
+None yet
+	Aucun pour l'instant
+One ready to use
+	Un prêt à servir
+{} ready to use
+	{} prêts à servir
+Settings of Windows
+	Réglages de Windows
+They leave the sound alone
+	Ils ne gênent pas le son
+Do you hear it?
+	Tu entends ?
+One ear at a time, on “{}”.
+	Une oreille à la fois, sur « {} ».
+Do they hear you?
+	On t'entend ?
+Say a few words into “{}”: the line has to move.
+	Dis quelques mots dans « {} » : la ligne doit bouger.
+Nothing plays any more?
+	Plus aucun son ?
+When the sound of Windows itself is stuck, it can start again without restarting the computer.
+	Quand le son de Windows lui-même est bloqué, il peut repartir sans redémarrer l'ordinateur.
+Restart the sound…
+	Relancer le son…
+Restart the sound of Windows?
+	Relancer le son de Windows ?
+Everything goes silent for a second or two. Some programs then have to be opened again.
+	Tout se tait une à deux secondes. Certains programmes doivent ensuite être rouverts.
+Restart
+	Relancer
+Effects at work
+	Effets en service
+Format
+	Format
+Block
+	Bloc
+Added delay
+	Retard ajouté
+One core
+	Un cœur
+Errors
+	Erreurs
+mono
+	mono
+stereo
+	stéréo
+{} channels
+	{} canaux
+{}%
+	{} %
+
+# What the diagnosis finds
+No sound output is connected
+	Aucune sortie audio n'est branchée
+Plug in headphones or speakers, or turn them back on in Windows.
+	Branche un casque ou des enceintes, ou réactive-les dans Windows.
+Sound settings
+	Paramètres du son
+The sound goes into a virtual cable
+	Le son part dans un câble virtuel
+What plays on “{}” only reaches your ears if another program brings it there.
+	Ce qui joue sur « {} » n'arrive à tes oreilles que si un autre programme l'y amène.
+Use “{}”
+	Utiliser « {} »
+Use “{}” for calls too
+	Utiliser « {} » aussi pour les appels
+“{}” is muted
+	« {} » est coupé
+Nothing comes out of it.
+	Rien n'en sort.
+The volume of “{}” is almost at zero
+	Le volume de « {} » est presque à zéro
+Nothing can be heard at that level.
+	On n'entend rien à ce niveau.
+Set it to 30%
+	Le mettre à 30 %
+One side is louder than the other
+	Un côté est plus fort que l'autre
+Windows does not give both ears the same volume.
+	Windows ne donne pas le même volume aux deux oreilles.
+Same volume on both sides
+	Même volume des deux côtés
+Only one side can be heard
+	On n'entend qu'un côté
+The balance of “{}” is almost all the way to one side.
+	L'équilibre de « {} » est presque à fond d'un côté.
+Back to the middle
+	Revenir au milieu
+Voices play somewhere else
+	Les voix jouent ailleurs
+Windows sends calls to “{}”, and everything else to “{}”.
+	Windows envoie les appels vers « {} », et tout le reste vers « {} ».
+Windows keeps programs away from the microphone
+	Windows tient les programmes à l'écart du micro
+They receive silence, without being told. Allow desktop programs to use it.
+	Ils reçoivent du silence, sans être prévenus. Autorise les applications de bureau à l'utiliser.
+Open the setting
+	Ouvrir le réglage
+Your microphone is a virtual cable
+	Ton micro est un câble virtuel
+People only hear what another program sends into “{}”.
+	On n'entend que ce qu'un autre programme envoie dans « {} ».
+Your microphone is muted
+	Ton micro est coupé
+Nobody hears you.
+	Personne ne t'entend.
+Turn it back on
+	Le rouvrir
+Your microphone waits for its key
+	Ton micro attend sa touche
+It only opens while you hold {}.
+	Il ne s'ouvre que tant que tu tiens {}.
+Change it
+	La changer
+The volume of your microphone is almost at zero
+	Le volume de ton micro est presque à zéro
+Even a loud voice does not get through.
+	Même une voix forte ne passe pas.
+Set it to 80%
+	Le mettre à 80 %
+Calls use another microphone
+	Les appels utilisent un autre micro
+Windows gives them “{}”, and “{}” to everything else.
+	Windows leur donne « {} », et « {} » à tout le reste.
+This Bluetooth microphone spoils the sound of your headphones
+	Ce micro Bluetooth abîme le son de ton casque
+As soon as a program opens it, Windows plays everything in telephone quality.
+	Dès qu'un programme l'ouvre, Windows joue tout en qualité téléphone.
+Windows lowers the other sounds during calls
+	Windows baisse les autres sons pendant les appels
+As soon as a program opens a call, games and music become much quieter.
+	Dès qu'un programme ouvre un appel, les jeux et la musique deviennent bien plus faibles.
+Never lower them
+	Ne jamais les baisser
+“{}” is at zero
+	« {} » est à zéro
+“{}” is muted in the mixer
+	« {} » est coupé dans le mixeur
+Every program of this family is silent, whatever its own volume.
+	Tous les programmes de cette famille sont muets, quel que soit leur propre volume.
+The balance leaves nothing for “{}”
+	L'équilibre ne laisse rien à « {} »
+It is all the way to the other side.
+	Il est à fond de l'autre côté.
+“{}” plays, but you have silenced it
+	« {} » joue, mais tu l'as coupé
+Its own volume is at zero, or muted.
+	Son propre volume est à zéro, ou coupé.
+“{}” plays on “{}”
+	« {} » joue sur « {} »
+The other programs play on “{}”.
+	Les autres programmes jouent sur « {} ».
+You have sent the whole family “{}” there.
+	Tu y as envoyé toute la famille « {} ».
+Bring it back to “{}”
+	Le ramener sur « {} »
+It has been chosen in the program itself, or in the volume mixer of Windows.
+	C'est un choix fait dans le programme lui-même, ou dans le mélangeur de volume de Windows.
+Volume mixer
+	Mélangeur de volume
+The service of Rustudio is missing
+	Le service de Rustudio a disparu
+Without it, no effect can be installed or repaired. Install Rustudio again: your settings stay.
+	Sans lui, aucun effet ne peut être installé ni réparé. Réinstalle Rustudio : tes réglages restent.
+Download
+	Télécharger
+Your settings are not heard on “{}”
+	Tes réglages ne s'entendent pas sur « {} »
+The effect could not be installed on “{}”
+	L'effet n'a pas pu être installé sur « {} »
+Equalizer APO also works on “{}”
+	Equalizer APO agit aussi sur « {} »
+Both settings add up. Remove this device in its Configurator to keep only one.
+	Les deux réglages s'ajoutent. Retire ce périphérique dans son Configurator pour n'en garder qu'un.
+Another program already uses these keys
+	Un autre programme utilise déjà ces touches
+Change them
+	Les changer
+
+# Settings
+Look
+	Apparence
+Language
+	Langue
+Like Windows
+	Comme Windows
+Colours
+	Couleurs
+Dark
+	Sombre
+Light
+	Clair
+Every day
+	Au quotidien
+Start with Windows
+	Démarrer avec Windows
+Your volumes, profiles and shortcuts are ready as soon as you open your session.
+	Tes volumes, profils et raccourcis sont prêts dès l'ouverture de ta session.
+Messages on the screen
+	Messages à l'écran
+A few words over your programs when a shortcut changes something.
+	Quelques mots par-dessus tes programmes quand un raccourci change quelque chose.
+Your settings
+	Tes réglages
+Copy
+	Copie
+Profiles, sounds, shortcuts and curves, in a single file.
+	Profils, sons, raccourcis et courbes, dans un seul fichier.
+Save a copy…
+	Enregistrer une copie…
+Bring back a copy…
+	Reprendre une copie…
+Bring back this copy?
+	Reprendre cette copie ?
+Its profiles, sounds, shortcuts and curves take the place of those you have now.
+	Ses profils, sons, raccourcis et courbes prennent la place de ceux que tu as maintenant.
+Bring back
+	Reprendre
+Folder
+	Dossier
+Your settings and your sounds are in it. Nothing is anywhere else.
+	Tes réglages et tes sons y sont. Il n'y a rien ailleurs.
+Open the folder
+	Ouvrir le dossier
+Quit Rustudio
+	Quitter Rustudio
+Shortcuts, profiles and sounds stop. Your volumes, your equalizer and your voice stay as they are.
+	Raccourcis, profils et sons s'arrêtent. Tes volumes, ton égaliseur et ta voix restent tels quels.
+Version {}
+	Version {}
+Free and open source, for good. No account, no telemetry: your voice and your sounds never leave this computer.
+	Gratuit et open source, pour de bon. Pas de compte, pas de télémétrie : ta voix et tes sons ne quittent jamais cet ordinateur.
+Updates
+	Mises à jour
+Look once a day
+	Vérifier chaque jour
+The only thing Rustudio asks the internet. Nothing is installed without you.
+	La seule chose que Rustudio demande à Internet. Rien ne s'installe sans toi.
+Looking…
+	Recherche…
+You have the latest version.
+	Tu as la dernière version.
+Look for an update
+	Chercher une mise à jour
+Rustudio {} is there.
+	Rustudio {} est là.
+See what is new
+	Voir les nouveautés
+On its way: {}
+	En route : {}
+What is new in this version
+	Nouveautés de cette version
+Website
+	Site web
+Source code
+	Code source
+Report a problem
+	Signaler un problème
+Licences
+	Licences
+
+# Release notes and updates
+New
+	Nouveau
+Improved
+	Amélioré
+Fixed
+	Corrigé
+What changes
+	Ce qui change
+Rustudio {} is installed.
+	Rustudio {} est installé.
+Every version
+	Toutes les versions
+Later
+	Plus tard
+{} MB
+	{} Mo
+{} from GitHub, checked, then installed in a few seconds. Your settings stay.
+	{} depuis GitHub, vérifiés, puis installés en quelques secondes. Tes réglages restent.
+On its way from GitHub
+	En route depuis GitHub
+Checked. Rustudio closes, then comes back in a moment.
+	Vérifié. Rustudio se ferme, puis revient dans un instant.
+Download page
+	Page de téléchargement
+
+# Installing and removing
+Install Rustudio
+	Installer Rustudio
+Your sound and your microphone, in one place. Free, without an account.
+	Ton son et ton micro, au même endroit. Gratuit, sans compte.
+It takes the place of version {}. Your headphone equalizer and your microphone settings can come along. Rustudio now takes care of sound alone: it no longer controls the devices version 6 did.
+	Il prend la place de la version {}. L'égaliseur de ton casque et les réglages de ton micro peuvent suivre. Rustudio ne s'occupe plus que du son : il ne pilote plus les appareils que gérait la version 6.
+Windows asks for your permission.
+	Windows demande ton autorisation.
+Update Rustudio
+	Mettre Rustudio à jour
+Version {} takes the place of {}. Your settings stay.
+	La version {} prend la place de la {}. Tes réglages restent.
+Rustudio is already here
+	Rustudio est déjà là
+Version {} is installed. Installing it again repairs it, and your settings stay.
+	La version {} est installée. L'installer à nouveau la répare, et tes réglages restent.
+A newer version is installed. To go back to this one, remove Rustudio first.
+	Une version plus récente est installée. Pour revenir à celle-ci, désinstalle d'abord Rustudio.
+This only takes a moment.
+	Ça ne prend qu'un instant.
+Rustudio was not installed
+	Rustudio n'a pas été installé
+Restart the computer, then try again.
+	Redémarre l'ordinateur, puis réessaie.
+This file is incomplete
+	Ce fichier est incomplet
+The download stopped before the end. Download Rustudio again.
+	Le téléchargement s'est arrêté avant la fin. Télécharge Rustudio à nouveau.
+Remove Rustudio
+	Désinstaller Rustudio
+Your devices get back the sound of Windows.
+	Tes périphériques retrouvent le son de Windows.
+Delete my settings and my sounds too
+	Supprimer aussi mes réglages et mes sons
+Remove
+	Désinstaller
+Removing…
+	Désinstallation…
+Rustudio was not removed
+	Rustudio n'a pas été désinstallé
+Rustudio is gone
+	Rustudio est parti
+Your devices have the sound of Windows again.
+	Tes périphériques ont retrouvé le son de Windows.
+Your devices have the sound of Windows again. Your settings stay, in case you come back.
+	Tes périphériques ont retrouvé le son de Windows. Tes réglages restent, au cas où tu reviendrais.

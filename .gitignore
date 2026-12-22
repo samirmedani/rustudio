@@ -23,9 +23,6 @@ target/
 .scratch/
 coverage/
 
-# release
+# Made by scripts/package.py
 dist/
 dist-next/
-
-# Tauri (schemas generes)
-crates/app/gen/

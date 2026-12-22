@@ -1,95 +1,40 @@
-name: Vérification
+name: Check
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, next]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  catalog:
-    name: Catalogue des modules
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - run: python3 scripts/check-catalog-test.py
-      - name: Attribution et preuves de validation
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/check-catalog.py --verify-github --public
-
-  linux:
-    name: Tests (fausse GoXLR)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --locked
-      - run: cargo test --locked -p rustudio-goxlr --example usbstats
-
-  windows:
-    name: Windows (tests, paquet, installation complète)
+  code:
+    name: Format, lints and tests
     runs-on: windows-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-      - run: cargo test --locked
-      - run: cargo test --locked -p rustudio-app -p rustudio-setup
-      - run: cargo test --locked -p rustudio-goxlr --example usbstats
-      - name: Paquet
-        shell: pwsh
-        run: ./scripts/build-release.ps1
-      - name: Contrat COM de l’effet micro sur buffers silencieux
-        shell: pwsh
-        run: ./scripts/test-micro.ps1
-      - name: Appli native sur la démonstration (toutes les pages et commandes)
-        shell: pwsh
-        run: |
-          $p = Start-Process target\release\Rustudio.exe -ArgumentList '--start-demo', '--self-test' -Wait -PassThru -NoNewWindow
-          if ($p.ExitCode -ne 0) { throw "Auto-test de l'appli : code $($p.ExitCode)" }
-      - name: Passage depuis GoXLR Mini 4.8.0 (vraie version, faux GitHub)
-        shell: pwsh
-        run: ./scripts/migration-test.ps1
-      - name: Mise à jour intégrée vers la version suivante, puis retour à la version d’origine (faux GitHub)
-        shell: pwsh
-        run: ./scripts/update-test.ps1
-      - name: Installation, service, appli et désinstallation
-        shell: pwsh
-        run: ./scripts/smoke-test.ps1
-      - name: Mise à jour depuis la dernière release publiée (son propre updater, faux GitHub)
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./scripts/release-update-test.ps1
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: python scripts/check.py
 
-  leaks:
-    name: Données personnelles et secrets
+  package:
+    name: Package, installation and update
+    uses: ./.github/workflows/package.yml
+
+  secrets:
+    name: Nothing secret in the history
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Données personnelles et fichiers interdits
-        run: python3 scripts/leakscan.py
-      - name: Secrets dans tout l'historique (gitleaks)
-        run: docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh zricethezav/gitleaks:latest -c 'git config --global --add safe.directory /repo && gitleaks git /repo --no-banner --redact'
+      - run: docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh zricethezav/gitleaks:latest -c 'git config --global --add safe.directory /repo && gitleaks git /repo --no-banner --redact'

@@ -1,43 +1,45 @@
-# Rustudio — consignes pour contribuer (humains et agents)
+# Working on Rustudio
 
-Logiciel libre, écrit en Rust, qui pilote le matériel du bureau sous Windows (premier appareil : GoXLR Mini, avec
-le pilote officiel). Lire [README.md](README.md) avant de toucher au moteur, [docs/MODULES.md](docs/MODULES.md)
-pour ajouter un appareil.
+For anyone who changes this code, person or AI agent. Start with [how it works](docs/ARCHITECTURE.md) and its seven rules, then
+[how it is tested](docs/TESTING.md). [CONTRIBUTING.md](CONTRIBUTING.md) says how to build it and what does not belong here.
 
-## Règles du moteur (`crates/engine`, `crates/goxlr`)
+## Before you say it works
 
-- `TUSBAUDIO_EnumerateDevices()` invalide **tous** les handles ouverts : seulement handle fermé. Le port HTTP
-  est pris avant l'USB, pour qu'un second moteur s'arrête sans toucher au pilote.
-- Index de commande sur 16 bits : remise à zéro (commande 0) avant 65 535. La Mini répond avec son propre
-  compteur ; un décalage se rattrape par une resynchronisation.
-- Un seul fil parle à l'USB. L'API ne touche jamais l'appareil : elle modifie l'état et marque ce qui doit partir.
-- Toute erreur pendant un échange USB (panique comprise) ferme le handle et relance une connexion propre qui
-  réapplique l'état. Le superviseur du service relance le moteur s'il meurt ou se fige.
-- Mises à jour : uniquement depuis les releases GitHub du dépôt, chaque redirection chez GitHub, taille et SHA-256
-  vérifiées, archive contrôlée, retour arrière si la nouvelle version ne répond pas, et jamais sans le clic de
-  l'utilisateur. Ne jamais affaiblir ces contrôles. Retour à une version précédente : seulement sur demande confirmée,
-  vers une release publiée (5.0.0 ou plus récente), mêmes contrôles et manifeste égal à la version demandée.
-- La voix reste naturelle par défaut : aucun traitement, aucun retour micro ne s'active sans un choix explicite.
+- `python scripts/check.py` passes: format, lints, tests, nothing personal.
+- A change of the window was looked at in both themes and both languages, with `--capture`. No window has to open.
+- A change of the sound, of the devices or of the installation was tried on a real Windows, with `bench live` or
+  `scripts/test-setup.ps1`, on a computer nobody is using. A simulation proves nothing about audio drivers: say which one you
+  ran.
+- A number in the documentation was measured, with the command that gives it.
 
-## Développement
+## Rules that are easy to break
 
-- **Une seule fenêtre Rustudio dans la barre des tâches Windows, toutes versions confondues.**
-  La version stable, la version DEV et les aperçus comptent ensemble. Compile et teste sans ouvrir de fenêtre
-  de démonstration. Pour livrer un nouveau build, remplace la fenêtre en cours. Ferme ou masque les anciennes
-  fenêtres Rustudio avant d’afficher la nouvelle, puis vérifie qu’une seule apparaît dans la barre des tâches.
-- Rust stable, `cargo test` ; fausse GoXLR (`--simulate`) pour tout ce qui touche l'appareil.
-- `scripts/check.sh` avant une pull request ; `scripts/leakscan.py` doit passer.
-- Aucune donnée personnelle dans le dépôt (voir [CONTRIBUTING.md](CONTRIBUTING.md)).
-- Ne jamais lancer GoXLR Utility pendant un test sur une vraie GoXLR.
-- Mettre à jour [CHANGELOG.md](CHANGELOG.md) avec tout changement visible. Une release = un tag `vX.Y.Z` identique à
-  `version` dans [Cargo.toml](Cargo.toml) : GitHub fabrique, teste l'installation et publie.
+- `crates/apo` runs inside the audio engine of Windows, for every program of the computer. A fault there silences everything. No
+  allocation, no lock, no message, no panic that escapes.
+- The layout of the shared memory (`crates/link/src/layout.rs`) and the messages (`crates/core/src/protocol.rs`) have a
+  version number. It changes with them: during an update, programs of two versions meet.
+- The agent waits. A loop that wakes up for nothing is a fault, whatever its result.
+- In the window, what moves is painted through `live::live`, above pages that are kept as they are. A page drawn again at
+  each frame costs ten times more.
+- Everything a click may start outside the window goes through `crates/app/src/outside.rs`: pictures are made by clicking,
+  and must not open anything.
+- `rustudio-engine` works with the rights of Windows. No path, no file name and no address may reach it from the agent.
+- The checks of an update are never loosened, not even for a test: `scripts/test-setup.ps1` stands in for GitHub from outside.
+- Release archives keep `rustudio_micro_apo.dll` and the names of their files: version 6 needs them to update.
 
-## Publier une version (même processus que Wispad)
+## Style
 
-- Section du CHANGELOG : `## X.Y.Z — 13 novembre 2026`, une phrase d'accroche (« Rustudio X.Y.Z … »), puis les
-  rubriques `**Nouveau**`, `**Amélioré**`, `**Corrigé**` (seulement celles qui servent), chaque point sous la forme
-  `- **Titre court** : ce qui change pour l'utilisateur`. Tutoiement, sans jargon ni détail interne ; exemples inventés.
-- Ces notes sont publiées telles quelles sur GitHub (`scripts/release_notes.py`) et affichées par l'appli : fenêtre
-  de mise à jour avant l'installation, puis « Rustudio X.Y.Z est installé. » après le redémarrage. Comportement :
-  [docs/MISES-A-JOUR.md](docs/MISES-A-JOUR.md), à tenir à jour dans le même commit qu'un changement de ce comportement.
-- Rien ne s'installe sans le clic « Mettre à jour » de l'utilisateur, après lecture des notes.
+- Code, comments, tests and documentation are in English. Texts of the window are in English and in French.
+- Names say what things are. Tests say what is true: `the_gain_comes_back_to_exactly_one_after_a_peak`.
+- Comments are full sentences, only where the code cannot speak for itself.
+- Less code is better. Look for what already exists before you add something, and remove what nobody uses any more.
+
+## Never in this repository
+
+Names, addresses, serial numbers, paths of a computer, recordings, settings files, journals, programs.
+`scripts/leakscan.py` looks for them.
+
+## Publishing
+
+One tag `vX.Y.Z`, equal to `version` in `Cargo.toml`, with its section in `CHANGELOG.md`. The steps are in
+[docs/UPDATES.md](docs/UPDATES.md#publishing-a-version).

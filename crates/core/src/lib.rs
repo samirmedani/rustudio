@@ -1,24 +1,24 @@
-//! Rustudio : coeur sans materiel. Tout ce qui se calcule ici est teste sur n'importe quelle machine.
-pub mod consts;
-pub mod dsp;
-pub mod hpeq;
-pub mod lighting;
-pub mod micchain;
-pub mod micdsp;
-pub mod micns;
-pub mod mics;
-pub mod mixer_profile;
-pub mod mk770;
-pub mod keyboard_macro;
-pub mod notes;
-pub mod modules;
-pub mod release;
-pub mod routing;
-pub mod scenes;
-pub mod semver;
-pub mod state;
-pub mod value;
-pub mod voice;
-pub mod voicefit;
+//! What every Rustudio program shares: settings, profiles, presets, messages and translations.
+//! Nothing here talks to Windows, so everything can be tested on any system.
 
-pub use state::State;
+pub mod apps;
+pub mod archive;
+pub mod devices;
+pub mod doctor;
+pub mod guide;
+pub mod headphones;
+pub mod keys;
+pub mod legacy;
+pub mod look;
+pub mod notes;
+pub mod presets;
+pub mod protocol;
+pub mod release;
+pub mod settings;
+pub mod store;
+pub mod text;
+pub mod wav;
+
+pub use keys::Keys;
+pub use settings::{Group, Settings};
+pub use text::{t, tf};

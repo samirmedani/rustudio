@@ -1,26 +1,10 @@
-## Ce que change cette pull request
+## What changes
 
-<!-- Une phrase : le problème, puis le résultat. -->
+<!-- The problem, then the result, in a sentence or two. -->
 
-## Vérifications
+## Checked
 
-- [ ] `scripts/check.sh` passe (tests et recherche de données personnelles)
-- [ ] Nouveau comportement d'appareil couvert par un test sur le simulateur
-- [ ] [CHANGELOG.md](../CHANGELOG.md) à jour si le changement se voit
-- [ ] Nouvel appareil : fiche dans `library/index.json`, testé sur le vrai matériel (modèle et firmware indiqués ci-dessous)
-
-## Testé sur
-
-<!-- Appareil, firmware, Windows. Jamais de numéro de série. -->
-
-## Module et provenance
-
-- [ ] Origine communautaire, créateur public et numéro de cette PR renseignés dans le catalogue et le registre.
-- [ ] Créateur d’origine conservé lors d’un correctif ; PR de validation actualisée si la crate change.
-- [ ] Accès réseau, fichiers, registre Windows, processus et nouvelles dépendances décrits ci-dessous.
-- [ ] Aucun firmware, chargement de code distant ni installation automatique ajouté.
-- [ ] Batterie, états déconnectés et disposition à petite fenêtre vérifiés si une interface est ajoutée.
-
-Accès nécessaires et limitations :
-
-La CI ne remplace pas l’analyse et l’approbation explicite du mainteneur.
+- [ ] `python scripts/check.py` passes
+- [ ] Tried on a real Windows, if it touches the sound or the installation. Version of Windows and kind of device:
+- [ ] Pictures of the page in both themes, if it touches the window (`--capture`, see docs/TESTING.md)
+- [ ] CHANGELOG.md in French and in English, if people will notice it

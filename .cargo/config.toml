@@ -1,3 +1,3 @@
 [target.x86_64-pc-windows-msvc]
-# L'installeur et l'APO doivent démarrer sur une installation Windows vierge.
+# The programs and the effect have to start on a Windows that has nothing else on it.
 rustflags = ["-C", "target-feature=+crt-static"]

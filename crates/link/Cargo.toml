@@ -1,0 +1,20 @@
+[package]
+name = "rustudio-link"
+description = "Memory shared by the audio effect, the agent and the interface of Rustudio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rustudio-dsp = { path = "../dsp", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_Foundation", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Memory",
+  "Win32_System_SystemInformation",
+] }
+
+[lints]
+workspace = true

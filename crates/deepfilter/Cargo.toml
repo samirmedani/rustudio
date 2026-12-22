@@ -1,0 +1,14 @@
+[package]
+name = "rustudio-deepfilter"
+description = "DeepFilterNet3, the neural network that separates a voice from the noise around it, in real time"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+realfft = "3.5"
+
+[lints]
+workspace = true

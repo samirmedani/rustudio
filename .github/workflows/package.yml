@@ -1,0 +1,45 @@
+name: Package
+
+# Builds the files people download, then uses them the way people do on a fresh Windows: installs,
+# repairs, updates from the last published version, removes. A change and a release go through the same.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag the version must have
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and try
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: The files of this version
+        shell: bash
+        run: python scripts/package.py ${{ inputs.tag && format('--tag {0}', inputs.tag) || '' }}
+      - name: The same, one version later
+        run: python scripts/package.py --version 99.0.0 --out dist-next
+      - name: Installation, repair, update, removal
+        shell: powershell
+        run: ./scripts/test-setup.ps1 -Package dist -Next dist-next
+      - name: Update from the last published version
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $last = gh release view --repo samirmedani/rustudio --json tagName --jq .tagName
+          ./scripts/test-setup.ps1 -From $last -Next dist-next
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rustudio
+          path: dist
+          if-no-files-found: error

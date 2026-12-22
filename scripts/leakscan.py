@@ -1,87 +1,82 @@
 #!/usr/bin/env python3
-"""
-Recherche de donnees personnelles avant publication : chemins de machine, IP privees, e-mails, noms de PC,
-adresses MAC, fichiers interdits. Termes propres au mainteneur : --deny fichier (une expression par ligne),
-garde hors du depot.
-  python3 scripts/leakscan.py                 fichiers suivis par Git
-  python3 scripts/leakscan.py --staged        fichiers indexes (hook pre-commit)
-  python3 scripts/leakscan.py --root DOSSIER  tout un dossier
-Code de sortie 1 si quelque chose est trouve.
+"""Looks for what must never be published: paths of a computer, private addresses, e-mails, serial numbers, keys, and
+files that have no place in the repository.
+
+    python scripts/leakscan.py                  every file followed by Git
+    python scripts/leakscan.py --staged         what is about to be committed (.githooks/pre-commit)
+    python scripts/leakscan.py --root FOLDER    a whole folder
+    --deny FILE                                 other expressions, one per line, kept out of the repository
+
+Ends with 1 when something is found.
 """
 import argparse
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 RULES = [
-    ("chemin de machine", re.compile(r"/(?:Users|home)/(?!runner/|user/|me/|vous/|toi/)[A-Za-z0-9._-]+/")),
-    ("chemin de machine", re.compile(r"[A-Za-z]:\\+Users\\+(?!Public\\|Default\\|<|%|\{|\$|toi\\|vous\\|user\\)[A-Za-z0-9._-]+", re.I)),
-    ("IP privee", re.compile(r"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b")),
-    ("e-mail", re.compile(r"\b[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b|example\.(?:com|org)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
-    ("nom de PC", re.compile(r"\bDESKTOP-[A-Z0-9]{7}\b")),
-    ("adresse MAC", re.compile(r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", re.I)),
-    ("cle ou jeton", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b")),
+    ("path of a computer", r"/(?:Users|home)/(?!runner/|user/|me/|you/)[A-Za-z0-9._-]+/"),
+    ("path of a computer", r"[A-Za-z]:\\+Users\\+(?!(?:Public|Default|you)\b|<|%|\{|\$)[A-Za-z0-9._-]+"),
+    ("private address", r"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))"
+                        r"\.\d{1,3}\.\d{1,3}\b"),
+    ("e-mail", r"\b[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com\b|(?:[a-z0-9-]+\.)*example\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+    ("name of a computer", r"\bDESKTOP-[A-Z0-9]{7}\b"),
+    ("hardware address", r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b"),
+    ("key", r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b"),
 ]
-FORBIDDEN = re.compile(r"\.(?:wav|mp3|m4a|flac|db|sqlite|pem|key|p12|pfx|zip|exe|dll|msi)$|(^|/)(?:review|INTERNE)\.md$|(^|/)\.env|(^|/)state\.json$", re.I)
-SKIP_DIRS = {".git", "private", "dist", "bin", "obj", "__pycache__", "node_modules", "target", "gen"}
-TEXT_EXT = {".py", ".md", ".html", ".js", ".mjs", ".cjs", ".rs", ".toml", ".lock", ".rc", ".manifest", ".ps1", ".cmd", ".sh", ".yml", ".yaml", ".json", ".txt", ".svg", ".gitignore", ""}
+FORBIDDEN = re.compile(
+    r"\.(?:wav|mp3|m4a|flac|ogg|mp4|db|sqlite|pem|key|p12|pfx|zip|exe|dll|msi|pdb|log)$|(^|/)\.env|(^|/)settings\.json$",
+    re.IGNORECASE)
+SKIPPED = {".git", "private", "dist", "dist-next", "__pycache__", "node_modules", "target"}
+TEXT = {".py", ".md", ".html", ".js", ".mjs", ".rs", ".toml", ".lock", ".ps1", ".sh", ".yml", ".yaml", ".json", ".txt",
+        ".svg", ".csv", ".hlsl", ""}
 
 
-def files_from_git(staged):
-    args = ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"] if staged else ["git", "ls-files"]
-    out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
-    return [f for f in out.splitlines() if f and not f.startswith("private/")]
-
-
-def files_from_dir(root):
-    for d, dirs, names in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
-        for n in names:
-            yield os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/")
+def files(args):
+    if args.root:
+        for folder, folders, names in os.walk(args.root):
+            folders[:] = [name for name in folders if name not in SKIPPED]
+            for name in names:
+                yield Path(folder, name).relative_to(args.root).as_posix()
+        return
+    command = ["git", "ls-files"]
+    if args.staged:
+        command = ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
+    for name in subprocess.run(command, capture_output=True, encoding="utf-8", check=True).stdout.splitlines():
+        if name and not name.startswith("private/"):
+            yield name
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--staged", action="store_true")
-    ap.add_argument("--root")
-    ap.add_argument("--deny", action="append", default=[])
-    a = ap.parse_args()
-    base = a.root or "."
-    files = list(files_from_dir(base)) if a.root else files_from_git(a.staged)
-    deny = []
-    for path in a.deny:
-        if os.path.exists(path):
-            for line in open(path, encoding="utf-8"):
-                line = line.strip()
-                if line and not line.startswith("#"):
-                    deny.append(("terme prive", re.compile(line, re.I)))
-    found = 0
-    for rel in files:
-        if FORBIDDEN.search(rel):
-            print(f"{rel}: fichier interdit dans le depot public")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--staged", action="store_true")
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--deny", type=Path, action="append", default=[])
+    args = parser.parse_args()
+    rules = [(label, re.compile(rule, re.IGNORECASE)) for label, rule in RULES]
+    for path in filter(Path.exists, args.deny):
+        lines = map(str.strip, path.read_text(encoding="utf-8").splitlines())
+        rules += [("private word", re.compile(line, re.IGNORECASE)) for line in lines if line and not line.startswith("#")]
+    found, count = 0, 0
+    for name in files(args):
+        count += 1
+        if FORBIDDEN.search(name):
+            print(f"{name}: this kind of file is not published")
             found += 1
             continue
-        path = os.path.join(base, rel)
-        if os.path.splitext(rel)[1].lower() not in TEXT_EXT or not os.path.isfile(path):
+        path = (args.root or Path()) / name
+        if path.suffix.lower() not in TEXT or not path.is_file() or name == "scripts/leakscan.py":
             continue
-        try:
-            text = open(path, encoding="utf-8").read()
-        except (UnicodeDecodeError, OSError):
-            continue
-        if rel == "scripts/leakscan.py":
-            continue
-        for n, line in enumerate(text.splitlines(), 1):
-            for label, rx in RULES + deny:
-                m = rx.search(line)
-                if m:
-                    shown = m.group(0) if label not in ("terme prive", "cle ou jeton") else "***"
-                    print(f"{rel}:{n}: {label} : {shown}")
+        for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            for label, rule in rules:
+                if match := rule.search(line):
+                    print(f"{name}:{number}: {label}: {'***' if label in ('private word', 'key') else match[0]}")
                     found += 1
     if found:
-        print(f"\n{found} probleme(s) : rien n'est publie tant qu'il en reste.", file=sys.stderr)
-        sys.exit(1)
-    print(f"Aucune donnee personnelle trouvee ({len(files)} fichiers).")
+        sys.exit(f"\n{found} thing(s) that must not be published.")
+    print(f"Nothing personal in {count} files.")
 
 
 if __name__ == "__main__":
