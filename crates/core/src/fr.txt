@@ -810,14 +810,6 @@ Mouse 5
 	Souris 5
 
 # Diagnosis
-Everything works
-	Tout fonctionne
-Everything works, with a few things to know
-	Tout fonctionne, avec quelques points à savoir
-One thing keeps the sound from passing
-	Une chose empêche le son de passer
-{} things keep the sound from passing
-	{} choses empêchent le son de passer
 Check and repair
 	Vérifier et réparer
 Puts back every volume, every output and every effect as you have set them.
@@ -1180,3 +1172,87 @@ Your devices have the sound of Windows again.
 	Tes périphériques ont retrouvé le son de Windows.
 Your devices have the sound of Windows again. Your settings stay, in case you come back.
 	Tes périphériques ont retrouvé le son de Windows. Tes réglages restent, au cas où tu reviendrais.
+
+# Simple page of the microphone, and diagnosis by complaint
+“{}” plays on “{}”, as you chose
+	« {} » joue sur « {} », comme tu l'as choisi
+Settings shown
+	Réglages affichés
+Simple
+	Simple
+Expert
+	Expert
+Choose a voice to begin
+	Choisis une voix pour commencer
+Set my microphone up for me
+	Régler mon micro pour moi
+Say a few words: the bar has to move.
+	Dis quelques mots : la barre doit bouger.
+Come closer to the microphone, or raise “My voice”.
+	Rapproche-toi du micro, ou monte « Ma voix ».
+Move back a little, or lower “My voice”.
+	Recule un peu, ou baisse « Ma voix ».
+People hear you well: change nothing.
+	On t'entend bien : ne change rien.
+Noise around me
+	Bruit autour de moi
+Keep everything
+	Tout garder
+Remove everything
+	Tout enlever
+Colour of my voice
+	Couleur de ma voix
+Deeper
+	Plus grave
+Clearer
+	Plus claire
+All is well
+	Tout va bien
+The sound goes where you want it.
+	Le son va là où tu veux.
+Something below may surprise you, but nothing is blocked.
+	Un point ci-dessous peut te surprendre, mais rien n'est bloqué.
+I hear nothing
+	Je n'entends rien
+Nobody hears me
+	On ne m'entend pas
+The sound is bad
+	Le son est mauvais
+Rustudio finds nothing wrong on this side. Try it below.
+	Rustudio ne trouve rien d'anormal de ce côté. Fais l'essai ci-dessous.
+Rustudio sees no other cause. Try it below.
+	Rustudio ne voit pas d'autre cause. Fais l'essai ci-dessous.
+Here is why
+	Voilà pourquoi
+This may be why
+	C'est peut-être ça
+It is not that
+	Ce n'est pas ça
+One other possible cause after this one
+	Une autre cause possible après celle-ci
+{} other possible causes after this one
+	{} autres causes possibles après celle-ci
+Technical details
+	Détails techniques
+You hear these sounds, but not a program? Choose “{}” in the settings of that program.
+	Tu entends ces sons, mais pas un programme ? Choisis « {} » dans les réglages de ce programme.
+The line moves, but nobody hears you?
+	La ligne bouge, mais on ne t'entend pas ?
+The program probably uses another microphone. In its sound settings, choose “{}”.
+	Le programme utilise sans doute un autre micro. Dans ses réglages audio, choisis « {} ».
+Does it come from Rustudio?
+	Est-ce que ça vient de Rustudio ?
+Does the sound crackle or stop?
+	Le son grésille ou se coupe ?
+Rustudio changes nothing in the sound of this output: the cause is elsewhere.
+	Rustudio ne change rien au son de cette sortie : la cause est ailleurs.
+Turn the effects off for a moment. If the sound stays bad, the cause is elsewhere: the program, the cable or the headphones.
+	Coupe les effets un instant. Si le son reste mauvais, la cause est ailleurs : le programme, le câble ou le casque.
+Effects of this output
+	Effets de cette sortie
+Effects of “{}”
+	Effets de « {} »
+I meant it
+	C'est voulu
+Rustudio will not mention it again.
+	Rustudio n'en parlera plus.

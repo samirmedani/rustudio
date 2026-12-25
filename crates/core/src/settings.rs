@@ -128,7 +128,8 @@ impl Mixer {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Voice {
-    /// Preset the settings come from, until one of them changes.
+    /// Preset the settings come from, until a piece of the chain changes. The three sliders of the
+    /// simple page keep it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preset: Option<String>,
     /// What the guided setup measured on this person's voice, in this room.
@@ -363,6 +364,10 @@ pub struct General {
     pub follow_devices: bool,
     /// The first steps have been shown.
     pub welcomed: bool,
+    /// Every piece of the voice, rather than three sliders. Nothing in a file from before this choice
+    /// existed: `repaired` decides then.
+    #[serde(default)]
+    pub expert: Option<bool>,
 }
 
 impl Default for General {
@@ -374,6 +379,7 @@ impl Default for General {
             overlay: true,
             follow_devices: false,
             welcomed: false,
+            expert: Some(false),
         }
     }
 }
@@ -399,6 +405,8 @@ pub struct Settings {
     pub devices: BTreeMap<String, Known>,
     /// Devices in order of preference, for a return to the best one available.
     pub ranking: Vec<String>,
+    /// Devices meant for calls: the diagnosis does not wonder about them any more.
+    pub for_calls: BTreeSet<String>,
     /// Equalizer curves and voices saved by name.
     pub curves: BTreeMap<String, Vec<Band>>,
     pub voices: BTreeMap<String, VoiceParams>,
@@ -421,6 +429,7 @@ impl Default for Settings {
             hotkeys: Vec::new(),
             devices: BTreeMap::new(),
             ranking: Vec::new(),
+            for_calls: BTreeSet::new(),
             curves: BTreeMap::new(),
             voices: BTreeMap::new(),
             notes_read: String::new(),
@@ -506,6 +515,9 @@ impl Settings {
                 }
             }
         }
+        if self.for_calls.remove(old) {
+            self.for_calls.insert(new.to_owned());
+        }
         for place in self.ranking.iter_mut().filter(|g| *g == old) {
             *place = new.to_owned();
         }
@@ -559,7 +571,10 @@ impl Settings {
         self.sounds.voice_volume = unit(self.sounds.voice_volume, 0.6);
         self.monitor.volume = unit(self.monitor.volume, 0.8);
         self.hotkeys.truncate(MAX_HOTKEYS);
-        for names in [&mut self.programs, &mut self.routed] {
+        // Somebody who has already set a voice keeps the page they know.
+        let has_a_voice = self.profiles.iter().any(|p| !p.voices.is_empty());
+        self.general.expert.get_or_insert(has_a_voice);
+        for names in [&mut self.programs, &mut self.routed, &mut self.for_calls] {
             while names.len() > MAX_PROGRAMS {
                 names.pop_first();
             }
@@ -579,6 +594,16 @@ mod tests {
         assert_eq!(s.profile().mixer.level("discord.exe", Group::Chat), (1., false));
         assert!(!s.voice("{x}").params.on && !s.output("{x}").params().on);
         assert_eq!(s.clone().repaired(), s);
+    }
+
+    #[test]
+    fn those_who_had_set_their_voice_keep_every_piece_of_it() {
+        let read = |text: &str| serde_json::from_str::<Settings>(text).unwrap().repaired().general.expert;
+        let voice = r#""profiles":[{"id":1,"voices":{"{x}":{"preset":"clear"}}}]"#;
+        assert_eq!(read(&format!(r#"{{"general":{{}},{voice}}}"#)), Some(true));
+        assert_eq!(read(r#"{"general":{}}"#), Some(false));
+        assert_eq!(read(&format!(r#"{{"general":{{"expert":false}},{voice}}}"#)), Some(false));
+        assert_eq!(Settings::default().general.expert, Some(false));
     }
 
     #[test]

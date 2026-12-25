@@ -5,6 +5,7 @@
 
 #[cfg(feature = "capture")]
 mod capture;
+mod carry;
 mod ear;
 mod live;
 mod news;
@@ -122,9 +123,14 @@ fn open<V: Render>(
             appears_transparent: true,
             ..TitlebarOptions::default()
         }),
+        // Beside a game, what moves stays smooth without following a fast screen.
+        inactive_frame_interval: Some(Duration::from_millis(15)),
         ..WindowOptions::default()
     };
-    let opening = cx.open_window(options, |window, cx| cx.new(|cx| root(window, cx)));
+    let opening = cx.open_window(options, |window, cx| {
+        carry::lighten(window);
+        cx.new(|cx| root(window, cx))
+    });
     cx.spawn(async move |cx| {
         let Ok(window) = opening.await else { return cx.update(|cx| cx.quit()) };
         if front {

@@ -3,6 +3,42 @@
 Chaque version est racontée en français, puis en anglais. *Each version is told in French, then in English.*
 Les versions 4 à 6 sont dans l'[historique](docs/history/CHANGELOG-6.md).
 
+## 7.1.2 — 25 décembre 2026
+
+Régler son micro et trouver une panne ne demandent plus de s'y connaître, et la fenêtre devient fluide.
+
+**Nouveau**
+- **Un mode simple pour le micro** : un bouton qui règle tout, six voix et trois curseurs. Le mode expert garde chaque étape, et reste affiché si tu avais déjà réglé ta voix.
+- **Un diagnostic qui part de ton problème** : « Je n'entends rien », « On ne m'entend pas » ou « Le son est mauvais ». Les causes viennent une par une, avec de quoi vérifier par toi-même.
+- **Le logo s'anime** : passe la souris dessus, ses segments bougent comme des indicateurs de niveau.
+
+**Amélioré**
+- **Ce qui bouge** : niveaux, voix et spectres suivent ton écran, jusqu'à 120 images par seconde au lieu de 60, sans coûter plus.
+- **À côté d'un jeu** : une fenêtre qui n'est pas au premier plan passe de 30 à 60 images par seconde.
+- **Plus d'alerte sur tes propres choix** : un programme envoyé ailleurs exprès n'est plus un problème, et « C'est voulu » fait taire la question sur les appels.
+- **Les chiffres techniques se replient** : ils attendent dans « Détails techniques », avec le rapport à copier.
+
+**Corrigé**
+- **La fenêtre se déplace à nouveau, sans saccade** : la barre du haut ne répondait plus dès que quelque chose bougeait à l'écran, les boutons réduire, agrandir et fermer non plus. Les marges autour de la page servent aussi de poignée.
+
+### English
+
+Setting a microphone up and finding what is wrong no longer take an expert, and the window becomes smooth.
+
+**New**
+- **A simple mode for the microphone**: one button that sets everything, six voices and three sliders. The expert mode keeps every step, and stays in place if you had already set your voice.
+- **A diagnosis that starts from your problem**: “I hear nothing”, “Nobody hears me” or “The sound is bad”. Causes come one at a time, with a way to check for yourself.
+- **The logo comes alive**: move the mouse over it, and its segments move like level meters.
+
+**Improved**
+- **What moves**: levels, voice and spectrums follow your screen, up to 120 pictures per second instead of 60, at no extra cost.
+- **Beside a game**: a window that is not in front goes from 30 to 60 pictures per second.
+- **No more warnings about your own choices**: a program sent elsewhere on purpose is not a problem any more, and “I meant it” ends the question about calls.
+- **Technical figures fold away**: they wait under “Technical details”, with the report to copy.
+
+**Fixed**
+- **The window can be moved again, smoothly**: the title bar stopped answering as soon as something moved on screen, and so did minimize, maximize and close. The margins around the page now move it too.
+
 ## 7.0.1 — 22 décembre 2026
 
 Rustudio change de logo : un R fait de segments, comme les indicateurs de niveau du mixeur.

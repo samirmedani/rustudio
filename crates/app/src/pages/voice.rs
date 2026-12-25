@@ -1,5 +1,7 @@
 //! The microphone: the voice as it goes by, its style, and the pieces its sound goes through.
 
+mod simple;
+
 use super::console::{device_menu, form_icon};
 use super::guide::Guide;
 use crate::live::{self, Live, Side, Tape, live};
@@ -18,7 +20,7 @@ use gpui::{
     SharedString, Styled, Window, canvas, div, fill, point, prelude::*, px, size,
 };
 use rustudio_core::protocol::{Change, Device, Effect, Order};
-use rustudio_core::settings::{Monitor, Voice};
+use rustudio_core::settings::{General, Monitor, Voice};
 use rustudio_core::{look, presets, t, text, tf};
 use rustudio_dsp::{Flow, Source, VoiceMeters, VoiceParams, can_be_precise, gain_to_db};
 use std::collections::HashMap;
@@ -321,14 +323,16 @@ impl Render for VoicePage {
             None => frame.child(div().p(px(22.)).text_color(c.muted).child(t("No microphone is connected."))),
             Some(device) => {
                 let voice = studio(cx).settings.voice(&device.guid);
+                let expert = studio(cx).settings.general.expert == Some(true);
                 let frame = frame
-                    .child(self.top(&device, &voice, cx))
+                    .child(self.top(&device, &voice, expert, cx))
                     .children(super::trouble(&device, cx))
-                    .children(refused(cx))
-                    .child(self.ribbon(&device, &voice, cx));
+                    .children(refused(cx));
                 match self.guide.clone() {
-                    Some(guide) => frame.child(guide),
+                    Some(guide) => frame.child(self.ribbon(&device, &voice, cx)).child(guide),
+                    None if !expert => frame.child(self.simple(&device, &voice, window, cx)),
                     None => frame
+                        .child(self.ribbon(&device, &voice, cx))
                         .child(self.styles(&device, &voice, window, cx))
                         .child(self.rack(&device, &voice, cx))
                         .child(self.details(&device, &voice, cx)),
@@ -358,7 +362,13 @@ fn refused(cx: &App) -> Option<impl IntoElement + use<>> {
 }
 
 impl VoicePage {
-    fn top(&self, device: &Device, voice: &Voice, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn top(
+        &self,
+        device: &Device,
+        voice: &Voice,
+        expert: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let c = theme(cx);
         let settings = &studio(cx).settings;
         let on = voice.params.on && studio(cx).has_effect(&device.guid);
@@ -391,6 +401,13 @@ impl VoicePage {
                 device_menu(Flow::Input, cx)
             }))
             .child(div().flex_1())
+            .child(
+                segments("view", t("Settings shown"), [t("Simple"), t("Expert")], Some(usize::from(expert)))
+                    .on_change(|i, _, cx| {
+                        let general = studio(cx).settings.general.clone();
+                        studio::change(Change::General(General { expert: Some(i == 1), ..general }), cx);
+                    }),
+            )
             .when(listened, |el| {
                 el.child(
                     row().gap(px(8.)).child(Icon::HEADPHONES.show(px(16.), c.muted)).child(
@@ -563,12 +580,15 @@ impl VoicePage {
     }
 }
 
+/// Highest level of the voice over the last two seconds, once processed.
+fn loudest(live: &mut Live, guid: &str) -> f32 {
+    gain_to_db(live.ribbon(guid).columns.iter().rev().take(100).fold(0f32, |top, c| top.max(c[1])))
+}
+
 /// Says in words whether the voice comes at the right level.
 pub fn verdict(bounds: Bounds<Pixels>, live: &mut Live, guid: &str, window: &mut Window, cx: &mut App) {
-    // The last two seconds.
-    let top = live.ribbon(guid).columns.iter().rev().take(100).fold(0f32, |top, c| top.max(c[1]));
     let c = theme(cx);
-    let (words, color) = match gain_to_db(top) {
+    let (words, color) = match loudest(live, guid) {
         db if db < -48. => (t("Nobody speaks"), c.faint),
         db if db < -30. => (t("Too quiet"), c.careful()),
         db if db > -0.9 => (t("Too loud"), c.bad()),
@@ -581,6 +601,38 @@ pub fn verdict(bounds: Bounds<Pixels>, live: &mut Live, guid: &str, window: &mut
 }
 
 impl VoicePage {
+    /// The voices to choose from: those that are ready, then one's own.
+    fn tiles(&self, device: &Device, voice: &Voice, width: Pixels, low: bool, cx: &App) -> Vec<AnyElement> {
+        // The simple page has room for real cards.
+        let card = (studio(cx).settings.general.expert != Some(true)).then_some(theme(cx).raised);
+        let settings = &studio(cx).settings;
+        let now = voice.preset.clone().filter(|_| voice.params.on && studio(cx).has_effect(&device.guid));
+        let ready = presets::VOICES.iter().map(|style| {
+            let guid = device.guid.clone();
+            let chosen = now.as_deref() == Some(style.key);
+            tile(style.key.into(), t(style.name).into(), Some(t(style.hint)), low, chosen, cx)
+                .w(width)
+                .when_some(card.filter(|_| !chosen), |el, card| el.bg(card))
+                .on_click(move |_, _, cx| choose(&guid, style, cx))
+                .into_any_element()
+        });
+        let own = settings.voices.iter().map(|(name, params)| {
+            let (guid, name, params) = (device.guid.clone(), name.clone(), *params);
+            let chosen = now.as_ref() == Some(&name);
+            tile(name.clone().into(), name.clone().into(), None, low, chosen, cx)
+                .w(width)
+                .when_some(card.filter(|_| !chosen), |el, card| el.bg(card))
+                .on_click(move |_, _, cx| {
+                    studio::edit_voice(&guid, cx, |voice| {
+                        (voice.params, voice.preset) = (params, Some(name.clone()));
+                    });
+                    studio::switch_voice(&guid, true, cx);
+                })
+                .into_any_element()
+        });
+        ready.chain(own).collect()
+    }
+
     fn styles(
         &self,
         device: &Device,
@@ -593,30 +645,7 @@ impl VoicePage {
         let count = presets::VOICES.len() as f32;
         let line = window.viewport_size().width - px(42. + 24. + 10.) - MEASURE;
         let width = ((line - px(4.) * (count - 1.)) / count).clamp(px(104.), px(180.)).floor();
-        let low = crate::window::is_low(window);
-        let settings = &studio(cx).settings;
-        let now = voice.preset.clone().filter(|_| voice.params.on && studio(cx).has_effect(&device.guid));
-        let ready = presets::VOICES.iter().map(|style| {
-            let guid = device.guid.clone();
-            let chosen = now.as_deref() == Some(style.key);
-            tile(style.key.into(), t(style.name).into(), Some(t(style.hint)), low, chosen, cx)
-                .w(width)
-                .on_click(move |_, _, cx| choose(&guid, style, cx))
-        });
-        let ready: Vec<_> = ready.collect();
-        let own = settings.voices.iter().map(|(name, params)| {
-            let (guid, name, params) = (device.guid.clone(), name.clone(), *params);
-            let chosen = now.as_ref() == Some(&name);
-            tile(name.clone().into(), name.clone().into(), None, low, chosen, cx).w(width).on_click(
-                move |_, _, cx| {
-                    studio::edit_voice(&guid, cx, |voice| {
-                        (voice.params, voice.preset) = (params, Some(name.clone()));
-                    });
-                    studio::switch_voice(&guid, true, cx);
-                },
-            )
-        });
-        let own: Vec<_> = own.collect();
+        let tiles = self.tiles(device, voice, width, crate::window::is_low(window), cx);
         let measured = voice.calibration.is_some();
         let measure = button("measure", if measured { t("Measure again") } else { t("Measure my voice") })
             .icon(Icon::GUIDE)
@@ -630,7 +659,7 @@ impl VoicePage {
             .gap(px(10.))
             .border_b_1()
             .border_color(c.line)
-            .child(row().flex_1().flex_wrap().items_stretch().gap(px(4.)).children(ready).children(own))
+            .child(row().flex_1().flex_wrap().items_stretch().gap(px(4.)).children(tiles))
             .child(
                 column()
                     .flex_none()

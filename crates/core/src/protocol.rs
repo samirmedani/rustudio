@@ -10,7 +10,7 @@ use rustudio_dsp::{Band, Flow, VoiceParams};
 use serde::{Deserialize, Serialize};
 
 /// Raised when a message changes: programs of two versions refuse to talk to each other.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// Longest line accepted.
 pub const MAX_LINE: usize = 4 << 20;
@@ -90,6 +90,8 @@ pub enum Change {
     RemoveProfile(u32),
     UseProfile(u32),
     Ranking(Vec<String>),
+    /// This device is meant for calls, even when everything else uses another one.
+    ExpectCalls(String),
     /// `None` removes it.
     SaveCurve {
         name: String,
@@ -182,6 +184,9 @@ impl Change {
                 }
             }
             Self::Ranking(ranking) => s.ranking = ranking,
+            Self::ExpectCalls(guid) => {
+                s.for_calls.insert(guid);
+            }
             Self::SaveCurve { name, bands: Some(mut bands) } => {
                 bands.truncate(OUTPUT_BANDS);
                 s.curves.insert(name, bands);

@@ -99,30 +99,70 @@ pub fn logo(ink: Hsla) -> Canvas<()> {
 
 /// The mark, lit from the bottom up to a level that goes from 0 to 1.
 pub fn lit(ink: Hsla, level: f32) -> Canvas<()> {
+    let count = mark::ROWS.len() as f32;
+    rows(ink, move |row| (1., (level * count - (count - 1. - row as f32)).clamp(0., 1.)))
+}
+
+/// The mark, each row moving like a meter of its own while `x` goes from 0 to 1.
+pub fn dance(ink: Hsla, x: f32) -> Canvas<()> {
+    rows(ink, move |row| (reach(row, x), 1.))
+}
+
+/// The mark, given for each row how far it is lit from the left, and how bright, both from 0 to 1.
+fn rows(ink: Hsla, row: impl Fn(usize) -> (f32, f32) + 'static) -> Canvas<()> {
     canvas(
         |_, _, _| {},
         move |bounds, (), window, _| {
             // The drawing starts at the corner of its place, and is as high as it.
             let unit = bounds.size.height / mark::HEIGHT;
             for (i, segments) in mark::ROWS.iter().enumerate() {
-                let below = (mark::ROWS.len() - 1 - i) as f32;
-                let light = (level * mark::ROWS.len() as f32 - below).clamp(0., 1.);
+                let (reach, light) = row(i);
                 let top = bounds.top() + unit * (i as f32 * mark::STEP);
-                for [left, right] in *segments {
+                let end = segments.last().map_or(mark::LEFT, |[_, right]| *right);
+                let end = mark::LEFT + (end - mark::LEFT) * reach;
+                let mut segment = |left: f32, right: f32, color: Hsla| {
                     let place = Bounds::new(
                         point(bounds.left() + unit * (left - mark::LEFT), top),
                         size(unit * (right - left), unit * mark::THICKNESS),
                     );
-                    let color = ink.opacity(0.2 + 0.8 * light);
                     window.paint_quad(fill(place, color).corner_radii(unit * mark::RADIUS));
+                };
+                for [left, right] in *segments {
+                    if end < *right {
+                        segment(*left, *right, ink.opacity(0.2));
+                    }
+                    if end > *left {
+                        segment(*left, right.min(end), ink.opacity(0.2 + 0.8 * light));
+                    }
                 }
             }
         },
     )
 }
 
+/// How far a row of the mark is lit while it dances: it falls and rises a few times, less and less.
+fn reach(row: usize, x: f32) -> f32 {
+    const BEATS: [f32; 5] = [2., 3., 2., 4., 3.];
+    const DEPTHS: [f32; 5] = [0.6, 0.85, 0.75, 0.9, 0.7];
+    1. - DEPTHS[row] * (1. - x) * (x * BEATS[row] * std::f32::consts::PI).sin().powi(2)
+}
+
 /// Level of the mark while one waits: up and down again, like a sound that comes and goes. `x` goes
 /// from 0 to 1.
 pub fn wave(x: f32) -> f32 {
     0.5 + 0.5 * (x * std::f32::consts::TAU).cos()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_mark_is_whole_before_and_after_it_dances() {
+        for row in 0..mark::ROWS.len() {
+            assert_eq!((reach(row, 0.), reach(row, 1.)), (1., 1.));
+            assert!((0..=100).all(|x| (0. ..=1.).contains(&reach(row, x as f32 / 100.))));
+            assert!((0..=100).any(|x| reach(row, x as f32 / 100.) < 0.6));
+        }
+    }
 }

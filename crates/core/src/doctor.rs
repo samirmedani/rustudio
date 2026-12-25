@@ -4,6 +4,7 @@
 use crate::protocol::{Change, Device, Effect, Order, World};
 use crate::settings::{Action, Fader, Group, Output, Settings};
 use crate::{apps, t, tf};
+use Weight::{Chosen, Serious, Surprise};
 use rustudio_dsp::Flow;
 
 /// Where something has been found.
@@ -35,16 +36,64 @@ pub enum Remedy {
     Download,
 }
 
+/// How much something matters, the worst first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Weight {
+    /// Something is stopped.
+    Serious,
+    /// Nobody decided this in Rustudio: it may be a surprise.
+    Surprise,
+    /// The person has chosen it here. Worth knowing, never a warning.
+    Chosen,
+}
+
+/// What a person comes to complain about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Problem {
+    HearNothing,
+    NobodyHears,
+    BadSound,
+}
+
+impl Problem {
+    pub const ALL: [Self; 3] = [Self::HearNothing, Self::NobodyHears, Self::BadSound];
+
+    /// Whether this may be the cause.
+    pub fn may_come_from(self, finding: &Finding) -> bool {
+        let spoils = matches!(
+            finding.key,
+            "output-lopsided" | "output-side" | "bluetooth-microphone" | "lowered-during-calls"
+        );
+        match self {
+            Self::BadSound => spoils || finding.area == Area::Effects,
+            _ if spoils => false,
+            Self::HearNothing => matches!(finding.area, Area::Output | Area::Programs),
+            Self::NobodyHears => matches!(finding.area, Area::Microphone | Area::Shortcuts),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Finding {
     pub area: Area,
     /// Name for a report: the same in every language.
     pub key: &'static str,
-    /// Something is stopped. Otherwise it may be wanted, or a surprise.
-    pub serious: bool,
+    pub weight: Weight,
     pub title: String,
     pub words: String,
     pub remedy: Option<(String, Remedy)>,
+}
+
+impl Finding {
+    /// What to remember when the person says that this is meant.
+    pub fn is_meant(&self, world: &World, settings: &Settings) -> Option<Change> {
+        let flow = match self.key {
+            "calls-elsewhere" => Flow::Output,
+            "calls-microphone" => Flow::Input,
+            _ => return None,
+        };
+        calls_apart(world, settings, flow).map(|d| Change::ExpectCalls(d.guid.clone()))
+    }
 }
 
 /// Under this, a volume is a silence.
@@ -61,7 +110,7 @@ pub fn examine(world: &World, settings: &Settings) -> Vec<Finding> {
         all.push(Finding {
             area: Area::Shortcuts,
             key: "keys-taken",
-            serious: false,
+            weight: Surprise,
             title: t("Another program already uses these keys").into(),
             words: keys.join(", "),
             remedy: Some((t("Change them").into(), Remedy::Shortcuts)),
@@ -71,12 +120,13 @@ pub fn examine(world: &World, settings: &Settings) -> Vec<Finding> {
         all.push(Finding {
             area: Area::Windows,
             key: "lowered-during-calls",
-            serious: false,
+            weight: Surprise,
             title: t("Windows lowers the other sounds during calls").into(),
             words: t("As soon as a program opens a call, games and music become much quieter.").into(),
             remedy: Some((t("Never lower them").into(), Remedy::Order(Order::KeepVolumes))),
         });
     }
+    all.sort_by_key(|f| f.weight);
     all
 }
 
@@ -92,21 +142,29 @@ fn use_device(device: &Device, calls_only: bool) -> (String, Remedy) {
     (tf(words, &[&device.name]), Remedy::Order(order))
 }
 
+/// Device Windows gives to calls, when it is not the usual one and nobody has asked for that here.
+fn calls_apart<'a>(world: &'a World, settings: &Settings, flow: Flow) -> Option<&'a Device> {
+    let device = world.of(flow).find(|d| d.default_calls && !d.default)?;
+    let chat = settings.profile().mixer.group(Group::Chat).output;
+    let wanted = settings.for_calls.contains(&device.guid) || chat.as_ref() == Some(&device.guid);
+    (!wanted).then_some(device)
+}
+
 fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
-    let mut add = |key, serious, title: String, words: String, remedy| {
-        all.push(Finding { area: Area::Output, key, serious, title, words, remedy });
+    let mut add = |key, weight, title: String, words: String, remedy| {
+        all.push(Finding { area: Area::Output, key, weight, title, words, remedy });
     };
     let Some(device) = world.default_device(Flow::Output) else {
         let title = t("No sound output is connected").into();
         let words = t("Plug in headphones or speakers, or turn them back on in Windows.").into();
         let remedy = (t("Sound settings").into(), Remedy::Windows("ms-settings:sound"));
-        return add("no-output", true, title, words, Some(remedy));
+        return add("no-output", Serious, title, words, Some(remedy));
     };
     let guid = device.guid.clone();
     if device.virtual_cable {
         add(
             "virtual-output",
-            true,
+            Serious,
             t("The sound goes into a virtual cable").into(),
             tf(
                 "What plays on “{}” only reaches your ears if another program brings it there.",
@@ -118,7 +176,7 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
     if device.muted {
         add(
             "output-muted",
-            true,
+            Serious,
             tf("“{}” is muted", &[&device.name]),
             t("Nothing comes out of it.").into(),
             Some((
@@ -129,7 +187,7 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
     } else if device.volume < SILENCE {
         add(
             "output-low",
-            true,
+            Serious,
             tf("The volume of “{}” is almost at zero", &[&device.name]),
             t("Nothing can be heard at that level.").into(),
             Some((
@@ -142,7 +200,7 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
     if device.lopsided {
         add(
             "output-lopsided",
-            true,
+            Serious,
             t("One side is louder than the other").into(),
             t("Windows does not give both ears the same volume.").into(),
             Some((t("Same volume on both sides").into(), Remedy::Order(Order::Center(guid.clone())))),
@@ -151,7 +209,7 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
         let output = Output { balance: 0., ..output };
         add(
             "output-side",
-            true,
+            Serious,
             t("Only one side can be heard").into(),
             tf("The balance of “{}” is almost all the way to one side.", &[&device.name]),
             Some((
@@ -160,10 +218,10 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
             )),
         );
     }
-    if let Some(calls) = world.of(Flow::Output).find(|d| d.default_calls && !d.default) {
+    if let Some(calls) = calls_apart(world, settings, Flow::Output) {
         add(
             "calls-elsewhere",
-            false,
+            Surprise,
             t("Voices play somewhere else").into(),
             tf("Windows sends calls to “{}”, and everything else to “{}”.", &[&calls.name, &device.name]),
             Some(use_device(device, true)),
@@ -172,13 +230,13 @@ fn look_at_output(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
 }
 
 fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
-    let mut add = |key, serious, title: String, words: String, remedy| {
-        all.push(Finding { area: Area::Microphone, key, serious, title, words, remedy });
+    let mut add = |key, weight, title: String, words: String, remedy| {
+        all.push(Finding { area: Area::Microphone, key, weight, title, words, remedy });
     };
     if world.microphone_denied {
         add(
             "microphone-denied",
-            true,
+            Serious,
             t("Windows keeps programs away from the microphone").into(),
             t("They receive silence, without being told. Allow desktop programs to use it.").into(),
             Some((t("Open the setting").into(), Remedy::Windows("ms-settings:privacy-microphone"))),
@@ -189,7 +247,7 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
     if device.virtual_cable {
         add(
             "virtual-microphone",
-            false,
+            Surprise,
             t("Your microphone is a virtual cable").into(),
             tf("People only hear what another program sends into “{}”.", &[&device.name]),
             other(world, Flow::Input, &guid),
@@ -198,7 +256,7 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
     if device.muted {
         add(
             "microphone-muted",
-            true,
+            Serious,
             t("Your microphone is muted").into(),
             t("Nobody hears you.").into(),
             Some((
@@ -211,7 +269,7 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
         let keys = hotkey.map(|h| h.keys.to_string()).unwrap_or_default();
         add(
             "waiting-for-key",
-            false,
+            Chosen,
             t("Your microphone waits for its key").into(),
             tf("It only opens while you hold {}.", &[&keys]),
             Some((t("Change it").into(), Remedy::Shortcuts)),
@@ -220,7 +278,7 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
     if device.volume < SILENCE {
         add(
             "microphone-low",
-            true,
+            Serious,
             t("The volume of your microphone is almost at zero").into(),
             t("Even a loud voice does not get through.").into(),
             Some((
@@ -229,10 +287,10 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
             )),
         );
     }
-    if let Some(calls) = world.of(Flow::Input).find(|d| d.default_calls && !d.default) {
+    if let Some(calls) = calls_apart(world, settings, Flow::Input) {
         add(
             "calls-microphone",
-            false,
+            Surprise,
             t("Calls use another microphone").into(),
             tf("Windows gives them “{}”, and “{}” to everything else.", &[&calls.name, &device.name]),
             Some(use_device(device, true)),
@@ -243,7 +301,7 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
         let better = world.of(Flow::Input).find(|d| !d.bluetooth && !d.virtual_cable);
         add(
             "bluetooth-microphone",
-            false,
+            Surprise,
             t("This Bluetooth microphone spoils the sound of your headphones").into(),
             t("As soon as a program opens it, Windows plays everything in telephone quality.").into(),
             better.map(|d| use_device(d, false)),
@@ -253,8 +311,8 @@ fn look_at_microphone(world: &World, settings: &Settings, all: &mut Vec<Finding>
 
 /// A program or a family that is silent, or that plays elsewhere.
 fn look_at_programs(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
-    let mut add = |key, serious, title: String, words: String, remedy| {
-        all.push(Finding { area: Area::Programs, key, serious, title, words, remedy });
+    let mut add = |key, weight, title: String, words: String, remedy| {
+        all.push(Finding { area: Area::Programs, key, weight, title, words, remedy });
     };
     let mixer = &settings.profile().mixer;
     let playing = |group| world.apps.iter().any(|a| a.active && a.group == group);
@@ -268,14 +326,20 @@ fn look_at_programs(world: &World, settings: &Settings, all: &mut Vec<Finding>) 
                 if fader.muted { t("“{}” is muted in the mixer") } else { t("“{}” is at zero") };
             let change = Change::Group { group, fader: Fader { volume, muted: false, ..fader } };
             let remedy = (t("Turn the sound back on").into(), Remedy::Change(change));
-            add("family-silent", playing(group), tf(title, &[&t(group.name())]), words, Some(remedy));
+            add(
+                "family-silent",
+                if playing(group) { Serious } else { Chosen },
+                tf(title, &[&t(group.name())]),
+                words,
+                Some(remedy),
+            );
         }
     }
     for (side, silent) in [(1., Group::Games), (-1., Group::Chat)] {
         if mixer.balance * side > 1. - SILENCE {
             add(
                 "balance-at-the-end",
-                playing(silent),
+                if playing(silent) { Serious } else { Chosen },
                 tf("The balance leaves nothing for “{}”", &[&t(silent.name())]),
                 t("It is all the way to the other side.").into(),
                 Some((t("Back to the middle").into(), Remedy::Change(Change::Balance(0.)))),
@@ -291,7 +355,7 @@ fn look_at_programs(world: &World, settings: &Settings, all: &mut Vec<Finding>) 
                 Change::App { app: app.key.clone(), fader: Fader { volume, muted: false, ..fader.clone() } };
             add(
                 "program-silent",
-                true,
+                Serious,
                 tf("“{}” plays, but you have silenced it", &[&app.name]),
                 t("Its own volume is at zero, or muted.").into(),
                 Some((t("Turn the sound back on").into(), Remedy::Change(change))),
@@ -301,35 +365,36 @@ fn look_at_programs(world: &World, settings: &Settings, all: &mut Vec<Finding>) 
         if output.guid == default.guid {
             continue;
         }
-        let title = tf("“{}” plays on “{}”", &[&app.name, &output.name]);
+        let chosen = || tf("“{}” plays on “{}”, as you chose", &[&app.name, &output.name]);
         let family = mixer.group(app.group);
         let words = tf("The other programs play on “{}”.", &[&default.name]);
         let back = tf("Bring it back to “{}”", &[&default.name]);
         if fader.output.is_some() {
             let change = Change::App { app: app.key.clone(), fader: Fader { output: None, ..fader } };
-            add("program-elsewhere", false, title, words, Some((back, Remedy::Change(change))));
+            add("program-elsewhere", Chosen, chosen(), words, Some((back, Remedy::Change(change))));
         } else if family.output.is_some() {
             let change = Change::Group { group: app.group, fader: Fader { output: None, ..family } };
             let words = tf("You have sent the whole family “{}” there.", &[&t(app.group.name())]);
-            add("family-elsewhere", false, title, words, Some((back, Remedy::Change(change))));
+            add("family-elsewhere", Chosen, chosen(), words, Some((back, Remedy::Change(change))));
         } else {
             let words =
                 t("It has been chosen in the program itself, or in the volume mixer of Windows.").into();
+            let title = tf("“{}” plays on “{}”", &[&app.name, &output.name]);
             let remedy = (t("Volume mixer").into(), Remedy::Windows("ms-settings:apps-volume"));
-            add("program-elsewhere", false, title, words, Some(remedy));
+            add("program-elsewhere", Surprise, title, words, Some(remedy));
         }
     }
 }
 
 fn look_at_effects(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
-    let mut add = |key, serious, title: String, words: String, remedy| {
-        all.push(Finding { area: Area::Effects, key, serious, title, words, remedy });
+    let mut add = |key, weight, title: String, words: String, remedy| {
+        all.push(Finding { area: Area::Effects, key, weight, title, words, remedy });
     };
     let repair = || Some((t("Repair").into(), Remedy::Order(Order::Repair)));
     if world.no_engine {
         add(
             "no-service",
-            true,
+            Serious,
             t("The service of Rustudio is missing").into(),
             t("Without it, no effect can be installed or repaired. Install Rustudio again: your settings stay.")
                 .into(),
@@ -340,21 +405,21 @@ fn look_at_effects(world: &World, settings: &Settings, all: &mut Vec<Finding>) {
         match &device.effect {
             Effect::Broken => add(
                 "effect-broken",
-                true,
+                Serious,
                 tf("Your settings are not heard on “{}”", &[&device.name]),
                 t("Windows does not run the effect of this device any more.").into(),
                 repair(),
             ),
             Effect::Failed(failure) => {
                 let title = tf("The effect could not be installed on “{}”", &[&device.name]);
-                add("effect-failed", true, title, failure.message(), repair());
+                add("effect-failed", Serious, title, failure.message(), repair());
             }
             _ => {}
         }
         if device.equalizer_apo && settings.is_managed(&device.guid) {
             add(
                 "equalizer-apo",
-                false,
+                Surprise,
                 tf("Equalizer APO also works on “{}”", &[&device.name]),
                 t("Both settings add up. Remove this device in its Configurator to keep only one.").into(),
                 None,
@@ -453,7 +518,10 @@ mod tests {
             let mut world = healthy_world.clone();
             break_it(&mut world);
             assert_eq!(keys(&world, &settings), [key]);
-            assert!(examine(&world, &settings)[0].remedy.is_some(), "{key}");
+            let found = examine(&world, &settings).remove(0);
+            assert!(found.remedy.is_some(), "{key}");
+            let problems = Problem::ALL.into_iter().filter(|p| p.may_come_from(&found)).count();
+            assert_eq!(problems, 1, "{key} answers one complaint");
         }
     }
 
@@ -478,8 +546,12 @@ mod tests {
         Change::Group { group: Group::Media, fader: Fader { volume: 0., ..Fader::default() } }
             .apply(&mut settings);
         let found = examine(&world, &settings);
-        let seen: Vec<_> = found.iter().map(|f| (f.key, f.serious)).collect();
-        assert_eq!(seen, [("family-silent", true), ("family-silent", false)], "nothing plays in the second");
+        let seen: Vec<_> = found.iter().map(|f| (f.key, f.weight)).collect();
+        assert_eq!(
+            seen,
+            [("family-silent", Serious), ("family-silent", Chosen)],
+            "nothing plays in the second"
+        );
         let cured_once = cured(&world, &settings, "family-silent");
         assert_eq!(keys(&world, &cured(&world, &cured_once, "family-silent")), [""; 0]);
 
@@ -510,6 +582,7 @@ mod tests {
         assert!(matches!(found[0].remedy, Some((_, Remedy::Windows(_)))), "not our doing");
         let sent = Fader { output: Some("speakers".into()), volume: 0.4, muted: false };
         Change::Group { group: Group::Games, fader: sent.clone() }.apply(&mut settings);
+        assert_eq!(examine(&world, &settings)[0].weight, Chosen, "never a warning about a choice");
         let cured_family = cured(&world, &settings, "family-elsewhere");
         assert_eq!(cured_family.profile().mixer.group(Group::Games), Fader { output: None, ..sent.clone() });
         Change::App { app: "game.exe".into(), fader: sent.clone() }.apply(&mut settings);
@@ -518,6 +591,22 @@ mod tests {
         // An output that has just left is no longer the place where it plays.
         world.devices.retain(|d| d.guid != "speakers");
         assert!(examine(&world, &settings).is_empty());
+    }
+
+    #[test]
+    fn a_device_kept_for_calls_is_no_longer_a_surprise() {
+        let (mut world, mut settings) = healthy();
+        (world.devices[0].default_calls, world.devices[1].default_calls) = (false, true);
+        let meant = examine(&world, &settings)[0].is_meant(&world, &settings).unwrap();
+        let sent = Fader { output: Some("speakers".into()), ..Fader::default() };
+        let mut family = settings.clone();
+        Change::Group { group: Group::Chat, fader: sent }.apply(&mut family);
+        assert!(examine(&world, &family).is_empty(), "the voices were sent there on purpose");
+        meant.apply(&mut settings);
+        assert!(examine(&world, &settings).is_empty());
+        (world.devices[1].default_calls, world.devices[2].default_calls) = (false, false);
+        world.devices[3].default_calls = true;
+        assert_eq!(keys(&world, &settings), ["calls-microphone"], "another device is another question");
     }
 
     #[test]
@@ -534,8 +623,8 @@ mod tests {
         let found = examine(&world, &settings);
         let keys: Vec<_> = found.iter().map(|f| f.key).collect();
         let effects = ["no-service", "effect-broken", "effect-failed", "equalizer-apo"];
-        assert_eq!(keys, [&["waiting-for-key"], effects.as_slice(), &["keys-taken"]].concat());
-        assert!(found[0].words.contains("Ctrl+F6") && found[5].words == "F5");
-        assert_eq!(found[3].words, Failure::NotLoaded.message());
+        assert_eq!(keys, [effects.as_slice(), &["keys-taken", "waiting-for-key"]].concat());
+        assert!(found[5].words.contains("Ctrl+F6") && found[4].words == "F5");
+        assert_eq!(found[2].words, Failure::NotLoaded.message());
     }
 }

@@ -154,6 +154,60 @@ pub fn voice(style: &VoiceStyle, calibration: Option<&Calibration>, now: &VoiceP
     p.sanitized()
 }
 
+/// The three sliders of the simple page. Each one goes from 0 to 1 and moves real settings of the
+/// chain, so that nothing is lost from one page to the other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Simple {
+    /// How loud the others hear the voice.
+    Loudness,
+    /// How much of the room is removed.
+    Noise,
+    /// From deep to clear.
+    Colour,
+}
+
+/// Decibels of the loudness on each side of its middle.
+const LOUDNESS: f32 = 12.;
+/// Decibels each band of the voice takes at the clear end of the colour, and loses at the deep one.
+const TILT: [f32; VOICE_BANDS] = [-6., -4.8, -1.2, 2.4, 5.4, 6.];
+
+/// Leaning of the equalizer towards the clear side, from -1 to 1, and further for some voices.
+fn leaning(p: &VoiceParams) -> f32 {
+    let along: f32 = p.eq.iter().zip(TILT).map(|(band, tilt)| band.db * tilt).sum();
+    along / TILT.iter().map(|x| x * x).sum::<f32>()
+}
+
+impl Simple {
+    pub fn value(self, p: &VoiceParams) -> f32 {
+        let value = match self {
+            Self::Loudness => 0.5 + p.output / LOUDNESS / 2.,
+            Self::Noise => p.denoise / 100.,
+            Self::Colour => 0.5 + leaning(p) / 2.,
+        };
+        value.clamp(0., 1.)
+    }
+
+    /// `style`: the ready-made voice in use, which says whether silences are closed.
+    pub fn turn(self, p: &mut VoiceParams, value: f32, style: Option<&VoiceStyle>) {
+        let value = value.clamp(0., 1.);
+        match self {
+            Self::Loudness => p.output = ((value * 2. - 1.) * LOUDNESS * 2.).round() / 2.,
+            Self::Noise => {
+                p.denoise = (value * 100.).round();
+                // « Keep everything » means the silences too.
+                if let Some(style) = style {
+                    p.gate.on = p.denoise > 0. && style.gate.is_some();
+                }
+            }
+            Self::Colour => {
+                let more = value * 2. - 1. - leaning(p);
+                p.eq.iter_mut().zip(TILT).for_each(|(band, tilt)| band.db += tilt * more);
+            }
+        }
+        *p = p.sanitized();
+    }
+}
+
 pub fn voice_style(key: &str) -> Option<&'static VoiceStyle> {
     VOICES.iter().find(|v| v.key == key)
 }
@@ -313,6 +367,43 @@ mod tests {
         assert!(
             p.on && !p.compressor.on && !p.gate.on && !p.leveler.on && p.denoise == 0. && p.deesser == 0.
         );
+    }
+
+    #[test]
+    fn the_three_sliders_find_back_what_they_have_set() {
+        for style in &VOICES {
+            let start = voice(style, None, &VoiceParams::default());
+            for slider in [Simple::Loudness, Simple::Noise, Simple::Colour] {
+                let mut p = start;
+                slider.turn(&mut p, slider.value(&start), Some(style));
+                assert!((slider.value(&p) - slider.value(&start)).abs() < 0.01, "{} {slider:?}", style.key);
+                for value in [0., 0.3, 0.5, 1.] {
+                    slider.turn(&mut p, value, Some(style));
+                    assert!((slider.value(&p) - value).abs() < 0.03, "{} {slider:?} {value}", style.key);
+                }
+                slider.turn(&mut p, slider.value(&start), Some(style));
+                assert_eq!(p.gate, start.gate, "{} {slider:?}", style.key);
+                for (a, b) in p.eq.iter().zip(start.eq) {
+                    assert!((a.db - b.db).abs() < 0.05, "{} {slider:?}", style.key);
+                }
+            }
+        }
+        let colour = |key| Simple::Colour.value(&voice(voice_style(key).unwrap(), None, &Default::default()));
+        assert!(colour("warm") < colour("natural") && colour("natural") < colour("clear"));
+        assert_eq!(colour("natural"), 0.5);
+    }
+
+    #[test]
+    fn nothing_is_removed_when_everything_is_kept() {
+        let clear = voice_style("clear").unwrap();
+        let mut p = voice(clear, None, &VoiceParams::default());
+        Simple::Noise.turn(&mut p, 0., Some(clear));
+        assert!(!p.gate.on && p.denoise == 0.);
+        Simple::Noise.turn(&mut p, 0.5, Some(clear));
+        assert!(p.gate.on);
+        // A gate somebody has set by hand stays theirs.
+        Simple::Noise.turn(&mut p, 0., None);
+        assert!(p.gate.on);
     }
 
     #[test]

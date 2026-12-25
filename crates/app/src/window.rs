@@ -15,7 +15,7 @@ use gpui::{
 use rustudio_core::protocol::{Change, Notice, Order, Update};
 use rustudio_core::{look, t, text, tf};
 use rustudio_dsp::Flow;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Height of the title bar.
 const BAR: gpui::Pixels = px(48.);
@@ -166,19 +166,35 @@ pub fn ground(cx: &App) -> gpui::Stateful<gpui::Div> {
 }
 
 impl Render for Root {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let link = studio(cx).link;
         let full = gpui::StyleRefinement::default().size_full();
         ground(cx)
             .child(
                 column()
                     .size_full()
-                    .child(div().flex_none().h(BAR).child(self.bar.clone().cached(full.clone())))
+                    .child(
+                        // What moves the window and its buttons stay out of the view that is kept:
+                        // GPUI forgets these places as soon as a kept view is not laid out again.
+                        row()
+                            .flex_none()
+                            .h(BAR)
+                            .window_control_area(WindowControlArea::Drag)
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .h_full()
+                                    .child(self.bar.clone().cached(full.clone())),
+                            )
+                            .child(controls(window, cx)),
+                    )
                     .child(div().flex_1().min_h_0().child(match link {
                         Link::Ready => self.view.clone().cached(full).into_any_element(),
                         _ => waiting(link, cx).into_any_element(),
                     })),
             )
+            .children(margins())
             .when(link == Link::Ready, |el| el.child(self.layer.clone()))
             .children(dialog::layer(cx))
             .child(
@@ -191,6 +207,15 @@ impl Render for Root {
                     .children(self.toasts.iter().map(|(number, text)| toast(*number, text.clone(), cx))),
             )
     }
+}
+
+/// The empty space around the page also moves the window. Its outer edge is left to Windows, which
+/// changes the size there.
+fn margins() -> [gpui::Div; 3] {
+    let (edge, inside) = (px(4.), px(20.));
+    let strip = || div().absolute().bottom(edge).window_control_area(WindowControlArea::Drag);
+    let side = || strip().top(BAR).w(inside - edge);
+    [side().left(edge), side().right(edge), strip().left(inside).right(inside).h(inside - edge)]
 }
 
 fn toast(number: usize, text: SharedString, cx: &App) -> impl IntoElement {
@@ -249,12 +274,49 @@ fn waiting(link: Link, cx: &App) -> impl IntoElement {
 /// Title bar: the pages, then what one wants at hand from any of them.
 struct Bar {
     page: Page,
+    /// When the mark was last set dancing, and how many times it has been.
+    danced: Option<(Instant, usize)>,
 }
+
+/// How long the mark dances when the mouse comes over it.
+const DANCE: Duration = Duration::from_millis(1_100);
 
 impl Bar {
     fn new(page: Page, cx: &mut Context<Self>) -> Self {
         cx.observe(&studio::entity(cx), |_, _, cx| cx.notify()).detach();
-        Self { page }
+        Self { page, danced: None }
+    }
+
+    /// The mark of Rustudio. It takes no click: the window is moved from there too.
+    fn mark(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let ink = theme(cx).text;
+        let mark = div().w(px(20.)).h(px(22.));
+        row()
+            .id("mark")
+            .flex_none()
+            .h_full()
+            .w(px(56.))
+            .justify_center()
+            .on_hover(cx.listener(|bar, hovered, _, cx| {
+                let count = match bar.danced {
+                    Some((start, _)) if start.elapsed() < DANCE => return,
+                    danced => danced.map_or(0, |(_, count)| count + 1),
+                };
+                if *hovered {
+                    bar.danced = Some((Instant::now(), count));
+                    cx.notify();
+                }
+            }))
+            .child(match self.danced {
+                Some((_, count)) => mark
+                    .with_animation(
+                        ("dance", count),
+                        Animation::new(DANCE).with_max_fps(120.),
+                        move |el, x| el.child(picture::dance(ink, x).size_full()),
+                    )
+                    .into_any_element(),
+                None => mark.child(picture::logo(ink).size_full()).into_any_element(),
+            })
     }
 }
 
@@ -265,15 +327,8 @@ impl Render for Bar {
         let narrow = is_narrow(window);
         row()
             .size_full()
-            .window_control_area(WindowControlArea::Drag)
             .bg(c.window)
-            .child(
-                row()
-                    .flex_none()
-                    .w(px(56.))
-                    .justify_center()
-                    .child(picture::logo(c.text).w(px(20.)).h(px(22.))),
-            )
+            .child(self.mark(cx))
             .when(ready, |el| {
                 el.child(
                     row()
@@ -297,7 +352,6 @@ impl Render for Bar {
                         .child(small_tab(Page::Settings, Icon::SETTINGS, self.page, cx)),
                 )
             })
-            .child(controls(window, cx))
     }
 }
 

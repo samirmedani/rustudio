@@ -14,6 +14,10 @@
 //! trouble:      (several things go wrong at once)
 //! welcome:      (the first minute, after Rustudio 6)
 //! update:0.4    (a new version is offered, « offered », then on its way, « installing » or « failed »)
+//! part:300,20   (writes beside the picture what Windows finds there: « title bar », « close »…)
+//! expert:       (every piece of the voice, instead of three sliders)
+//! cost:200      (writes beside the picture how long one takes, page kept then laid out again)
+//! carry:2000     (moves the window far from the screens for that long, and writes how smoothly it goes)
 //! setup:done    (in the pictures of the setup program: « working », « failed » or « done »)
 //! ```
 
@@ -29,14 +33,23 @@ use gpui::{
     WindowOptions, point, px, size,
 };
 use image::RgbaImage;
+use raw_window_handle::RawWindowHandle;
 use rustudio_core::legacy::Legacy;
-use rustudio_core::protocol::{Effect, Failure, Update};
-use rustudio_core::settings::{Group, Language, Settings, Theme};
+use rustudio_core::protocol::{Change, Effect, Failure, Update};
+use rustudio_core::settings::{Fader, General, Group, Language, Settings, Theme};
 use serde_json::{Value, json};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::{Duration, Instant};
+use windows::Win32::Foundation::{FILETIME, HWND, LPARAM, POINT, RECT};
+use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GWL_EXSTYLE, GetWindowRect, HTCAPTION, HTCLOSE, HTMAXBUTTON, HTMINBUTTON, SWP_NOACTIVATE, SWP_NOSIZE,
+    SWP_SHOWWINDOW, SendMessageW, SetWindowLongPtrW, SetWindowPos, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE,
+    WM_NCHITTEST, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+};
 
 /// What a picture shows.
 #[derive(Clone, Copy)]
@@ -135,9 +148,11 @@ async fn shoot(
             window_bounds: Some(WindowBounds::Windowed(Bounds::new(Point::default(), usual))),
             focus: false,
             show: false,
+            inactive_frame_interval: None,
             ..WindowOptions::default()
         };
         cx.open_window(options, move |window, cx| {
+            crate::carry::lighten(window);
             let view = draw(scene, window, cx);
             cx.new(|_| Frame(view))
         })
@@ -165,6 +180,15 @@ async fn shoot(
         film.end().await;
     }
     let _ = cx.update_window(handle, |_, window, _| window.remove_window());
+}
+
+/// Processor time this program has used.
+fn process_time() -> Duration {
+    let mut times = [FILETIME::default(); 4];
+    let [made, ended, kernel, user] = &mut times;
+    let _ = unsafe { GetProcessTimes(GetCurrentProcess(), made, ended, kernel, user) };
+    let ticks = |t: &FILETIME| u64::from(t.dwHighDateTime) << 32 | u64::from(t.dwLowDateTime);
+    Duration::from_nanos((ticks(&times[2]) + ticks(&times[3])) * 100)
 }
 
 /// The hand that takes the steps, one after the other.
@@ -231,6 +255,106 @@ impl Hand<'_> {
             window.draw(cx).clear(cx);
             window.dispatch_event(event, cx);
         });
+    }
+
+    fn raw(&self, cx: &mut AsyncApp) -> Option<isize> {
+        let handle = self.window(cx, |window, _| {
+            raw_window_handle::HasWindowHandle::window_handle(window).map(|handle| handle.as_raw()).ok()
+        });
+        let Some(Some(RawWindowHandle::Win32(handle))) = handle else { return None };
+        Some(handle.hwnd.get())
+    }
+
+    /// Shows the window where no screen is, without giving it the keyboard, and follows its pictures.
+    /// Carried, it changes place a thousand times per second, as with a fast mouse.
+    async fn carry(&self, window: isize, moves: bool, time: Duration, cx: &mut AsyncApp) -> String {
+        const FAR: i32 = -30_000;
+        let handle = move || HWND(window as *mut _);
+        unsafe {
+            SetWindowLongPtrW(handle(), GWL_EXSTYLE, (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE).0 as isize);
+            let _ =
+                SetWindowPos(handle(), None, FAR, FAR, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        }
+        cx.background_executor().timer(Duration::from_millis(300)).await;
+        let pictures = |cx: &mut AsyncApp| cx.update(|cx| live::pictures(cx));
+        let (before, busy) = (pictures(cx), process_time());
+        let work = cx.background_executor().spawn(async move {
+            let mut waits = Vec::new();
+            let start = Instant::now();
+            let send = |message| unsafe { SendMessageW(handle(), message, None, None) };
+            if moves {
+                send(WM_ENTERSIZEMOVE);
+            }
+            while start.elapsed() < time {
+                if moves {
+                    let asked = Instant::now();
+                    let x = FAR + (waits.len() % 900) as i32;
+                    let _ =
+                        unsafe { SetWindowPos(handle(), None, x, FAR, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE) };
+                    waits.push(asked.elapsed().as_secs_f64() * 1_000.);
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            if moves {
+                send(WM_EXITSIZEMOVE);
+            }
+            waits
+        });
+        let mut waits = work.await;
+        let known = self.window(cx, |window, _| f32::from(window.bounds().origin.x) * window.scale_factor());
+        let mut place = RECT::default();
+        let _ = unsafe { GetWindowRect(handle(), &mut place) };
+        // The invisible edge Windows keeps around a window lies between both.
+        let lost = known.is_none_or(|x| (x - place.left as f32).abs() > 20.);
+        waits.sort_by(f64::total_cmp);
+        let seconds = time.as_secs_f64();
+        let mut line = format!(
+            "{:.0} pictures per second, {:.0} % of a core",
+            (pictures(cx) - before) as f64 / seconds,
+            (process_time() - busy).as_secs_f64() / seconds * 100.
+        );
+        if lost {
+            line.push_str(", ITS PLACE IS NOT KNOWN");
+        }
+        if let Some(last) = waits.last() {
+            let at = |part: f64| waits[(waits.len() as f64 * part) as usize];
+            let _ = write!(
+                line,
+                ", {} moves, wait {:.2} ms, 95 % {:.2}, 99 % {:.2}, worst {last:.2}",
+                waits.len(),
+                at(0.5),
+                at(0.95),
+                at(0.99)
+            );
+        }
+        line
+    }
+
+    /// What Windows does with a click where the hand is. The pages are kept as they are for these
+    /// pictures, as when only a meter moves.
+    fn part(&self, cx: &mut AsyncApp) -> &'static str {
+        let handle = self.window(cx, |window, cx| {
+            for _ in 0..3 {
+                window.draw(cx).clear(cx);
+            }
+            raw_window_handle::HasWindowHandle::window_handle(window).map(|handle| handle.as_raw()).ok()
+        });
+        let Some(Some(RawWindowHandle::Win32(handle))) = handle else { return "nothing" };
+        // Far from the edges, which Windows keeps to change the size.
+        let mut middle = POINT { x: 400, y: 400 };
+        let answer = unsafe {
+            let handle = HWND(handle.hwnd.get() as *mut _);
+            let _ = ClientToScreen(handle, &mut middle);
+            let at = (middle.y << 16) | (middle.x & 0xffff);
+            SendMessageW(handle, WM_NCHITTEST, None, Some(LPARAM(at as isize)))
+        };
+        match answer.0 as u32 {
+            HTCAPTION => "title bar",
+            HTMINBUTTON => "minimize",
+            HTMAXBUTTON => "maximize",
+            HTCLOSE => "close",
+            _ => "page",
+        }
     }
 
     /// Lets the timers and the animations go on. Nobody asks a hidden window for its next picture.
@@ -406,8 +530,19 @@ impl Hand<'_> {
                         (output.muted, microphone.effect) = (true, Effect::Broken);
                         studio.world.apps[2].output = demo::SPEAKERS.into();
                         studio.world.lowers_during_calls = true;
+                        // This one is where the person has sent it.
+                        studio.world.apps[1].output = demo::SPEAKERS.into();
+                        let output = Some(demo::SPEAKERS.to_owned());
+                        let fader = Fader { output, ..Fader::default() };
+                        studio.settings.profile_mut().mixer.groups.insert(Group::Chat, fader);
                         cx.notify();
                     });
+                });
+            }
+            "expert" => {
+                self.window(cx, |_, cx| {
+                    let general = studio::studio(cx).settings.general.clone();
+                    studio::change(Change::General(General { expert: Some(true), ..general }), cx);
                 });
             }
             "welcome" => {
@@ -440,6 +575,42 @@ impl Hand<'_> {
                         cx.notify();
                     });
                 });
+            }
+            "cost" => {
+                let count = rest.parse().unwrap_or(200u32).max(1);
+                let costs = [false, true].map(|again| {
+                    let time = self.window(cx, |window, cx| {
+                        let start = Instant::now();
+                        for _ in 0..count {
+                            if again {
+                                window.refresh();
+                            }
+                            window.draw(cx).clear(cx);
+                        }
+                        start.elapsed()
+                    });
+                    time.unwrap_or_default().as_secs_f64() * 1_000. / f64::from(count)
+                });
+                let line = format!("kept {:.3} ms, laid out again {:.3} ms\n", costs[0], costs[1]);
+                let _ = std::fs::write(self.file.with_extension("cost.txt"), line);
+            }
+            "carry" => {
+                let Some(window) = self.raw(cx) else { return };
+                let time = Duration::from_millis(rest.parse().unwrap_or(2_000));
+                let (still, carried) =
+                    (self.carry(window, false, time, cx).await, self.carry(window, true, time, cx).await);
+                let lines = format!("still: {still}\ncarried: {carried}\n");
+                let _ = std::fs::write(self.file.with_extension("carry.txt"), lines);
+            }
+            "part" => {
+                self.go(place(rest), None, cx);
+                let part = self.part(cx);
+                let line = format!("{rest} {part}\n");
+                let list = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(self.file.with_extension("parts.txt"));
+                let _ = list.and_then(|mut list| std::io::Write::write_all(&mut list, line.as_bytes()));
             }
             "at" => self.wait(rest.parse().unwrap_or(0u64).saturating_sub(demo::elapsed()), cx).await,
             "wait" => self.wait(rest.parse().unwrap_or(100), cx).await,

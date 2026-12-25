@@ -33,6 +33,16 @@ cargo run -p rustudio-app --features capture -- --capture pictures mixer dark en
 
 Everything it accepts is at the top of `crates/app/src/capture.rs`.
 
+```sh
+python scripts/check-window.py
+```
+
+asks Windows what it finds in the title bar of such a window: the places that move it, and its three buttons. To be run
+after a change of `crates/app/src/window.rs`: a view that is kept loses these places without any error.
+
+The steps `cost:300` and `carry:3000` write beside the picture what a picture costs, and how smoothly the window follows a
+fast mouse, on a screen that nobody sees. Measure them in release, with `play:` before, so that something moves.
+
 The real programs can also run without touching your settings: `rustudio-agent.exe --folder somewhere-else`.
 
 ## 3. The installation

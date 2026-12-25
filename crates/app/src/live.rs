@@ -1,7 +1,7 @@
 //! What moves: level meters, the voice as it goes by, the spectrum.
 //!
 //! A page is laid out once, then kept as it is. What moves is painted over it by a view of its own,
-//! sixty times a second at most, and only as long as something moves. Silence costs nothing.
+//! at the pace of the screen, and only as long as something moves. Silence costs nothing.
 
 use crate::probe::Probe;
 use crate::studio;
@@ -23,8 +23,8 @@ const FALL: f32 = 28.;
 /// How long the highest level stays marked, in seconds.
 const HOLD: f32 = 1.2;
 
-/// Shortest time between two pictures: no need to follow a screen of 240 Hz.
-const FRAME: Duration = Duration::from_millis(14);
+/// Shortest time between two pictures: every one of a screen up to 165 Hz, 120 per second beyond.
+const FRAME: Duration = Duration::from_millis(6);
 /// How often a still window looks whether something moves again.
 const REST: Duration = Duration::from_millis(90);
 
@@ -227,6 +227,12 @@ pub fn open(guid: Option<&str>, cx: &App) {
 /// What the effect of a device says of itself, if there is one.
 pub fn status(guid: &str, cx: &App) -> Option<Status> {
     shared(cx).borrow_mut().probe.status(guid)
+}
+
+/// Pictures painted so far.
+#[cfg(feature = "capture")]
+pub fn pictures(cx: &App) -> u64 {
+    shared(cx).borrow().picture
 }
 
 /// Effects have been installed or removed.

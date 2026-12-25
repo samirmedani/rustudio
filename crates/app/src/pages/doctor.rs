@@ -1,5 +1,5 @@
-//! « Why do I hear nothing? » What was found and how to put it right, then two tries: the
-//! headphones, and the microphone.
+//! « Why do I hear nothing? » One sentence on how things are, then what one complains about: the
+//! likely causes one after the other, and a try. The figures stay closed.
 
 use super::Page;
 use super::console::form_icon;
@@ -9,12 +9,12 @@ use crate::outside;
 use crate::playback::Playback;
 use crate::studio::{self, studio};
 use crate::theme::{self, theme};
-use crate::ui::{Icon, MEDIUM, STRONG, button, column, graph, hint, meter, row};
+use crate::ui::{Icon, MEDIUM, STRONG, button, column, graph, hint, meter, row, toggle};
 use crate::window;
 use gpui::{
     AnyElement, App, Context, Div, IntoElement, Render, SharedString, Styled, Window, div, prelude::*, px,
 };
-use rustudio_core::doctor::{Area, Finding, Remedy, examine};
+use rustudio_core::doctor::{Area, Finding, Problem, Remedy, Weight, examine};
 use rustudio_core::protocol::{Device, Effect, Order, World};
 use rustudio_core::{Settings, t, text, tf};
 use rustudio_dsp::Flow;
@@ -32,6 +32,12 @@ pub struct Doctor {
     sound: Option<(bool, Playback)>,
     /// Bluetooth microphone one has agreed to open.
     agreed: bool,
+    /// What one complains about, or nothing to see everything.
+    problem: Option<Problem>,
+    /// Causes already ruled out, by title.
+    skipped: Vec<String>,
+    /// The figures are shown.
+    details: bool,
 }
 
 impl Doctor {
@@ -47,7 +53,14 @@ impl Doctor {
             }
         })
         .detach();
-        let page = Self { states: Vec::new(), sound: None, agreed: false };
+        let page = Self {
+            states: Vec::new(),
+            sound: None,
+            agreed: false,
+            problem: None,
+            skipped: Vec::new(),
+            details: false,
+        };
         page.listen(cx);
         page
     }
@@ -132,74 +145,209 @@ impl Render for Doctor {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = theme(cx);
         let found = examine(&studio(cx).world, &studio(cx).settings);
-        let areas: Vec<Div> = Area::ALL
-            .into_iter()
-            .map(|area| self::area(area, found.iter().filter(|f| f.area == area), cx))
-            .collect();
-        row().size_full().px(px(20.)).pb(px(20.)).child(
-            row()
-                .size_full()
-                .items_stretch()
-                .rounded(theme::ROUND)
-                .bg(c.surface)
-                .border_1()
-                .border_color(c.line)
-                .child(
-                    column().flex_1().min_w_0().child(self.top(&found, cx)).child(
-                        column()
-                            .id("areas")
-                            .flex_1()
-                            .min_h_0()
-                            .overflow_y_scroll()
-                            .children(areas)
-                            .children(self.engine_room(cx)),
-                    ),
-                )
-                .child(div().w(px(1.)).h_full().flex_none().bg(c.line))
-                .child(self.tries(cx)),
-        )
+        let page = column()
+            .size_full()
+            .rounded(theme::ROUND)
+            .bg(c.surface)
+            .border_1()
+            .border_color(c.line)
+            .child(self.top(&found, cx))
+            .child(self.problems(cx));
+        let body = column().id("areas").flex_1().min_h_0().overflow_y_scroll();
+        let body = match self.problem {
+            Some(problem) => {
+                let causes: Vec<&Finding> = found.iter().filter(|f| problem.may_come_from(f)).collect();
+                body.child(self.cause(problem, &causes, cx)).child(self.tries(problem, cx))
+            }
+            None => {
+                // The first serious one is already at the top.
+                let rest = &found[usize::from(found.first().is_some_and(is_serious))..];
+                body.children(Area::ALL.map(|area| self::area(area, rest, &found, cx)))
+                    .child(self.details(cx))
+            }
+        };
+        row().size_full().px(px(20.)).pb(px(20.)).child(page.child(body))
     }
 }
 
+fn is_serious(finding: &Finding) -> bool {
+    finding.weight == Weight::Serious
+}
+
+fn title(words: impl Into<SharedString>) -> Div {
+    div().text_size(theme::LARGE).font_weight(STRONG).child(words.into())
+}
+
 impl Doctor {
+    /// How things are, in one sentence, and the button that puts the worst right.
     fn top(&self, found: &[Finding], cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let c = theme(cx);
-        let (icon, color, words): (_, _, SharedString) = match found.iter().filter(|f| f.serious).count() {
-            0 if found.is_empty() => (Icon::CHECKED, c.good(), t("Everything works").into()),
-            0 => (Icon::CHECKED, c.good(), t("Everything works, with a few things to know").into()),
-            1 => (Icon::ALERT, c.bad(), t("One thing keeps the sound from passing").into()),
-            n => (Icon::ALERT, c.bad(), tf("{} things keep the sound from passing", &[&n]).into()),
+        let surprises = found.iter().filter(|f| f.weight == Weight::Surprise).count();
+        let worst = found.first().filter(|f| is_serious(f));
+        let (icon, color, words, more): (_, _, SharedString, SharedString) = match (worst, surprises) {
+            (Some(f), _) => (Icon::ALERT, c.bad(), f.title.clone().into(), f.words.clone().into()),
+            (None, 0) => (
+                Icon::CHECKED,
+                c.good(),
+                t("All is well").into(),
+                t("The sound goes where you want it.").into(),
+            ),
+            (None, _) => (
+                Icon::CHECKED,
+                c.good(),
+                t("All is well").into(),
+                t("Something below may surprise you, but nothing is blocked.").into(),
+            ),
         };
-        let states = self.states.clone();
+        // While one looks into a problem, the button is next to its cause.
+        let cure_it = worst.filter(|_| self.problem.is_none()).and_then(|f| f.remedy.clone());
         row()
             .flex_none()
-            .h(px(56.))
             .px(px(18.))
-            .gap(px(10.))
-            .border_b_1()
-            .border_color(c.line)
-            .child(icon.show(px(20.), color))
-            .child(
-                div().flex_1().min_w_0().truncate().text_size(theme::LARGE).font_weight(STRONG).child(words),
-            )
-            .child(
-                button("report", t("Copy the report"))
-                    .quiet()
-                    .icon(Icon::COPY)
-                    .hint(t(
-                        "A few lines to paste when you ask for help. They name no device and no program.",
-                    ))
-                    .on_click(move |_, _, cx| {
-                        let report = report(&studio(cx).world, &studio(cx).settings, &states);
-                        outside::copy(report, cx);
-                        window::say(t("The report is in the clipboard."), cx);
-                    }),
-            )
+            .py(px(14.))
+            .gap(px(14.))
+            .child(icon.show(px(28.), color))
+            .child(column().flex_1().min_w_0().gap(px(2.)).child(title(words)).child(hint(cx).child(more)))
+            .children(cure_it.map(|(words, remedy)| {
+                button("cure", words).action().on_click(move |_, _, cx| cure(remedy.clone(), cx))
+            }))
             .child(
                 button("repair", t("Check and repair"))
                     .hint(t("Puts back every volume, every output and every effect as you have set them."))
                     .on_click(|_, _, cx| studio::order(Order::Repair, cx)),
             )
+    }
+
+    /// What one comes to complain about.
+    fn problems(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let c = theme(cx);
+        let ring = crate::ui::control::focus_ring(cx);
+        row()
+            .flex_none()
+            .items_stretch()
+            .px(px(18.))
+            .pb(px(16.))
+            .gap(px(10.))
+            .border_b_1()
+            .border_color(c.line)
+            .children(Problem::ALL.map(|problem| {
+                let (icon, name) = match problem {
+                    Problem::HearNothing => (Icon::SPEAKER_OFF, t("I hear nothing")),
+                    Problem::NobodyHears => (Icon::MICROPHONE_OFF, t("Nobody hears me")),
+                    Problem::BadSound => (Icon::WARNING, t("The sound is bad")),
+                };
+                let on = self.problem == Some(problem);
+                let ink = if on { c.on_chosen } else { c.text };
+                let ring = ring.clone();
+                row()
+                    .id(name)
+                    .flex_1()
+                    .h(px(54.))
+                    .justify_center()
+                    .gap(px(10.))
+                    .rounded(theme::SOFT)
+                    .border_1()
+                    .border_color(if on { c.chosen } else { c.strong_line })
+                    .bg(if on { c.chosen } else { c.raised })
+                    .text_color(ink)
+                    .font_weight(STRONG)
+                    .cursor_pointer()
+                    .when(!on, |el| el.hover(|s| s.bg(c.hover)))
+                    .role(gpui::Role::Button)
+                    .aria_label(name)
+                    .aria_toggled(if on { gpui::Toggled::True } else { gpui::Toggled::False })
+                    .focusable()
+                    .tab_stop(true)
+                    .focus_visible(move |s| s.shadow(ring))
+                    .child(icon.show(px(20.), ink))
+                    .child(name)
+                    .on_click(cx.listener(move |page, _, _, cx| {
+                        page.problem = (!on).then_some(problem);
+                        page.skipped.clear();
+                        page.sound = None;
+                        cx.notify();
+                    }))
+            }))
+    }
+
+    /// One possible cause at a time, the likeliest first.
+    fn cause(&self, problem: Problem, causes: &[&Finding], cx: &mut Context<Self>) -> Div {
+        let c = theme(cx);
+        let block = column().p(px(18.)).gap(px(12.)).border_b_1().border_color(c.line);
+        let left: Vec<_> = causes.iter().filter(|f| !self.skipped.contains(&f.title)).collect();
+        let Some(first) = left.first() else {
+            let words = if causes.is_empty() {
+                t("Rustudio finds nothing wrong on this side. Try it below.")
+            } else {
+                t("Rustudio sees no other cause. Try it below.")
+            };
+            return block.child(row().gap(px(10.)).child(Icon::CHECK.show(px(16.), c.good())).child(words));
+        };
+        let skipped = first.title.clone();
+        block
+            .child(title(if is_serious(first) && problem != Problem::BadSound {
+                t("Here is why")
+            } else {
+                t("This may be why")
+            }))
+            .child(finding(0, first, cx))
+            .child(
+                row()
+                    .gap(px(12.))
+                    .child(button("other", t("It is not that")).quiet().on_click(cx.listener(
+                        move |page, _, _, cx| {
+                            page.skipped.push(skipped.clone());
+                            cx.notify();
+                        },
+                    )))
+                    .children(match left.len() - 1 {
+                        0 => None,
+                        1 => Some(hint(cx).child(t("One other possible cause after this one"))),
+                        n => Some(hint(cx).child(tf("{} other possible causes after this one", &[&n]))),
+                    }),
+            )
+    }
+
+    /// Figures, and what to send when one asks for help. Closed until somebody wants them.
+    fn details(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let c = theme(cx);
+        let open = self.details;
+        let states = self.states.clone();
+        column()
+            .flex_none()
+            .child(
+                row()
+                    .px(px(10.))
+                    .py(px(8.))
+                    .child(
+                        button("details", t("Technical details"))
+                            .quiet()
+                            .icon(if open { Icon::DOWN } else { Icon::NEXT })
+                            .on_click(cx.listener(|page, _, _, cx| {
+                                page.details = !page.details;
+                                cx.notify();
+                            })),
+                    )
+                    .child(div().flex_1())
+                    .when(open, |el| {
+                        el.child(
+                            button("report", t("Copy the report"))
+                                .quiet()
+                                .icon(Icon::COPY)
+                                .hint(t(
+                                    "A few lines to paste when you ask for help. They name no device and no program.",
+                                ))
+                                .on_click(move |_, _, cx| {
+                                    let report = report(&studio(cx).world, &studio(cx).settings, &states);
+                                    outside::copy(report, cx);
+                                    window::say(t("The report is in the clipboard."), cx);
+                                }),
+                        )
+                    }),
+            )
+            .when(open, |el| {
+                el.children(self.engine_room(cx).map(|room| div().border_t_1().border_color(c.line).child(room)))
+            })
     }
 
     /// Figures of each effect, for those who like to know.
@@ -259,38 +407,71 @@ impl Doctor {
         })
     }
 
-    fn tries(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    /// Hearing for oneself, then the last resort.
+    fn tries(&self, problem: Problem, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let c = theme(cx);
-        let part = || column().p(px(18.)).gap(px(12.));
-        let title = |name: &'static str| div().text_size(theme::LARGE).font_weight(STRONG).child(name);
-        column()
-            .id("tries")
-            .w(px(332.))
+        let part =
+            |name: &'static str| column().flex_1().min_w_0().p(px(18.)).gap(px(12.)).child(title(name));
+        let named = |flow| studio(cx).world.default_device(flow).map(|d| d.name.clone());
+        let (output, input) = (named(Flow::Output), named(Flow::Input));
+        let (first, second) = match problem {
+            Problem::HearNothing => (
+                part(t("Do you hear it?")).child(self.ears(cx)).children(output.map(|name| {
+                    hint(cx).child(tf(
+                        "You hear these sounds, but not a program? Choose “{}” in the settings of that program.",
+                        &[&name],
+                    ))
+                })),
+                restart(part(t("Nothing plays any more?")), cx),
+            ),
+            Problem::NobodyHears => (
+                part(t("Do they hear you?")).child(self.voice(cx)),
+                part(t("The line moves, but nobody hears you?")).children(input.map(|name| {
+                    hint(cx).child(tf(
+                        "The program probably uses another microphone. In its sound settings, choose “{}”.",
+                        &[&name],
+                    ))
+                })),
+            ),
+            Problem::BadSound => (
+                part(t("Does it come from Rustudio?")).child(self.compare(cx)),
+                restart(part(t("Does the sound crackle or stop?")), cx),
+            ),
+        };
+        row()
             .flex_none()
-            .overflow_y_scroll()
-            .child(part().child(title(t("Do you hear it?"))).child(self.ears(cx)))
-            .child(div().h(px(1.)).flex_none().bg(c.line))
-            .child(part().child(title(t("Do they hear you?"))).child(self.voice(cx)))
-            .child(div().h(px(1.)).flex_none().bg(c.line))
+            .items_stretch()
+            .child(first)
+            .child(div().w(px(1.)).flex_none().bg(c.line))
+            .child(second)
+    }
+
+    /// The output without its effects, to know where a bad sound comes from.
+    fn compare(&self, cx: &App) -> AnyElement {
+        let studio = studio(cx);
+        let device = studio.world.default_device(Flow::Output);
+        let Some(device) = device.filter(|d| studio.has_effect(&d.guid)) else {
+            return hint(cx)
+                .child(t("Rustudio changes nothing in the sound of this output: the cause is elsewhere."))
+                .into_any_element();
+        };
+        let guid = device.guid.clone();
+        let on = studio.settings.output(&guid).on;
+        column()
+            .gap(px(12.))
+            .child(hint(cx).child(t(
+                "Turn the effects off for a moment. If the sound stays bad, the cause is elsewhere: the program, the cable or the headphones.",
+            )))
             .child(
-                part()
-                    .child(title(t("Nothing plays any more?")))
-                    .child(hint(cx).child(t(
-                        "When the sound of Windows itself is stuck, it can start again without restarting the computer.",
-                    )))
-                    .child(row().child(button("restart", t("Restart the sound…")).icon(Icon::AGAIN).on_click(
-                        |_, window, cx| {
-                            super::confirm(
-                                t("Restart the sound of Windows?"),
-                                t("Everything goes silent for a second or two. Some programs then have to be opened again."),
-                                t("Restart"),
-                                window,
-                                cx,
-                                |cx| studio::order(Order::RestartSound, cx),
-                            );
-                        },
-                    ))),
+                row()
+                    .gap(px(10.))
+                    .child(
+                        toggle("compare", t("Effects of this output"), on)
+                            .on_change(move |on, _, cx| studio::switch_output(&guid, on, cx)),
+                    )
+                    .child(tf("Effects of “{}”", &[&device.name])),
             )
+            .into_any_element()
     }
 
     /// A sound on each side, and the level that leaves the computer.
@@ -394,10 +575,33 @@ impl Doctor {
     }
 }
 
-/// One of the things looked at: how it is, then what was found there.
-fn area<'a>(area: Area, found: impl Iterator<Item = &'a Finding>, cx: &App) -> Div {
+/// The last resort.
+fn restart(part: Div, cx: &App) -> Div {
+    part.child(hint(cx).child(t(
+        "When the sound of Windows itself is stuck, it can start again without restarting the computer.",
+    )))
+    .child(row().child(button("restart", t("Restart the sound…")).icon(Icon::AGAIN).on_click(
+        |_, window, cx| {
+            super::confirm(
+                t("Restart the sound of Windows?"),
+                t("Everything goes silent for a second or two. Some programs then have to be opened again."),
+                t("Restart"),
+                window,
+                cx,
+                |cx| studio::order(Order::RestartSound, cx),
+            );
+        },
+    )))
+}
+
+/// One of the things looked at: how it is, then what was found there. `rest`: what the top of the
+/// page has not said yet.
+fn area(area: Area, rest: &[Finding], all: &[Finding], cx: &App) -> Div {
     let c = theme(cx);
-    let found: Vec<&Finding> = found.collect();
+    let here = |f: &&Finding| f.area == area;
+    let (chosen, found): (Vec<&Finding>, Vec<&Finding>) =
+        rest.iter().filter(here).partition(|f| f.weight == Weight::Chosen);
+    let worst = all.iter().filter(here).map(|f| f.weight).min().filter(|w| *w != Weight::Chosen);
     let world = &studio(cx).world;
     let settings = &studio(cx).settings;
     let device = |flow| world.default_device(flow);
@@ -439,11 +643,16 @@ fn area<'a>(area: Area, found: impl Iterator<Item = &'a Finding>, cx: &App) -> D
         }
         Area::Windows => (Icon::SCREEN, t("Settings of Windows"), t("They leave the sound alone").to_owned()),
     };
-    let state = if found.is_empty() { state } else { String::new() };
-    let mark = match found.iter().any(|f| f.serious) {
-        _ if found.is_empty() => Icon::CHECK.show(px(15.), c.good()),
-        true => Icon::ALERT.show(px(16.), c.bad()),
-        false => Icon::INFO.show(px(16.), c.careful()),
+    let state = match all.iter().filter(here).find(|f| f.weight != Weight::Chosen) {
+        // Its details are at the top of the page.
+        Some(first) if found.is_empty() => first.title.clone(),
+        Some(_) => String::new(),
+        None => state,
+    };
+    let mark = match worst {
+        None => Icon::CHECK.show(px(15.), c.good()),
+        Some(Weight::Serious) => Icon::ALERT.show(px(16.), c.bad()),
+        Some(_) => Icon::INFO.show(px(16.), c.careful()),
     };
     column()
         .flex_none()
@@ -460,16 +669,20 @@ fn area<'a>(area: Area, found: impl Iterator<Item = &'a Finding>, cx: &App) -> D
                 .child(div().flex_1().min_w_0().truncate().text_color(c.muted).child(state))
                 .child(mark),
         )
-        .children(found.into_iter().enumerate().map(|(i, f)| finding(i, f, cx)))
+        .children(found.into_iter().enumerate().map(|(i, f)| finding(i, f, cx).ml(px(30.)).mb(px(6.))))
+        .children(chosen.into_iter().map(|f| hint(cx).ml(px(30.)).mb(px(8.)).child(f.title.clone())))
 }
 
-fn finding(index: usize, finding: &Finding, cx: &App) -> impl IntoElement + use<> {
+fn finding(index: usize, finding: &Finding, cx: &App) -> Div {
     let c = theme(cx);
-    let ink = if finding.serious { c.bad() } else { c.careful() };
+    let ink = match finding.weight {
+        Weight::Serious => c.bad(),
+        Weight::Surprise => c.careful(),
+        Weight::Chosen => c.muted,
+    };
+    let meant = finding.is_meant(&studio(cx).world, &studio(cx).settings);
     let id: SharedString = format!("{} {index}", finding.key).into();
     row()
-        .ml(px(30.))
-        .mb(px(6.))
         .pl(px(14.))
         .pr(px(8.))
         .py(px(8.))
@@ -484,6 +697,12 @@ fn finding(index: usize, finding: &Finding, cx: &App) -> impl IntoElement + use<
                 .child(div().font_weight(MEDIUM).child(finding.title.clone()))
                 .child(hint(cx).child(finding.words.clone())),
         )
+        .children(meant.map(|meant| {
+            button(("meant", index), t("I meant it"))
+                .quiet()
+                .hint(t("Rustudio will not mention it again."))
+                .on_click(move |_, _, cx| studio::change(meant.clone(), cx))
+        }))
         .children(
             finding
                 .remedy
