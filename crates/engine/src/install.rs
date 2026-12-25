@@ -154,8 +154,9 @@ fn check_service(version: &str) -> Result<(), Failure> {
     }
 }
 
-/// Opens again what ran before, in each session, and checks that the agents answer.
-fn reopen(folder: &Path, open: &[Open]) -> Result<(), Failure> {
+/// Opens again what ran before, in each session, and checks that the agents answer. An agent of the
+/// `previous` version may speak as it did then: it only has to be there.
+fn reopen(folder: &Path, open: &[Open], previous: bool) -> Result<(), Failure> {
     let mut sessions: Vec<u32> = open.iter().map(|p| p.session).collect();
     sessions.sort_unstable();
     sessions.dedup();
@@ -176,7 +177,7 @@ fn reopen(folder: &Path, open: &[Open]) -> Result<(), Failure> {
         pipe.send(&serde_json::to_string(&hello).map_err(io::Error::from)?)?;
         let pipe = pipe.within(Duration::from_secs(20));
         let answer = pipe.lines(MAX_LINE).next().and_then(|line| serde_json::from_str(&line).ok());
-        if !matches!(answer, Some(Event::Hello { version: VERSION })) {
+        if !matches!(answer, Some(Event::Hello { version }) if previous || version == VERSION) {
             return Err(Failure::Other("the agent does not answer".into()));
         }
         if open.iter().any(|p| p.session == session && p.window) {
@@ -204,7 +205,7 @@ pub fn install(from: &Path, to: &Path) -> Result<(), Failure> {
     let result =
         swap.place(from, &manifest).map_err(Failure::from).and_then(|()| run_engine(to, "settle")).and_then(
             |()| {
-                check_service(&manifest.version).and_then(|()| reopen(to, &open)).map_err(|e| {
+                check_service(&manifest.version).and_then(|()| reopen(to, &open, false)).map_err(|e| {
                     log!("{} does not answer: {e:?}", manifest.version);
                     Failure::DoesNotStart
                 })
@@ -246,7 +247,7 @@ fn go_back(folder: &Path, before: Option<&Manifest>, open: &[Open]) -> Result<()
         }
         Some(_) if folder.join(AGENT).is_file() => {
             let settled = run_engine(folder, "settle");
-            reopen(folder, open).and(settled)
+            reopen(folder, open, true).and(settled)
         }
         Some(_) => {
             // Rustudio 6 has its own service.

@@ -179,7 +179,7 @@ pub fn measure(room: &[f32], speech: &[f32], rate: u32) -> Result<Calibration, T
             trust = trust.min(db(s) - db(n));
             count += 1.;
         }
-        (count > 0.).then(|| (sum / count, trust))
+        (count > 0.).then_some((sum / count, trust))
     };
     let middle = gap(200., 4_100.).map_or(0., |g| g.0);
     let tone = REGIONS.map(|(from, to)| {
