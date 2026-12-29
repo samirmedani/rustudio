@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" style="font-variant-numeric: tabular-nums">
-<title id="title">Downloads of Rustudio</title><desc id="desc">615 downloads of Rustudio, 55 versions, 3 stars.</desc>
+<title id="title">Downloads of Rustudio</title><desc id="desc">616 downloads of Rustudio, 55 versions, 3 stars.</desc>
 <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cc4a24" stop-opacity="0.30"/><stop offset="1" stop-color="#cc4a24" stop-opacity="0"/></linearGradient></defs>
 <rect x="0.5" y="0.5" width="959" height="639" rx="16" fill="#fffcf7" stroke="#ddd6ca"/>
 <text x="32.0" y="58.0" font-size="15" font-weight="600" fill="#6a645a" text-anchor="start">Downloads</text>
-<text x="30.0" y="114.0" font-size="54" font-weight="700" fill="#1b1a17" text-anchor="start">615</text>
+<text x="30.0" y="114.0" font-size="54" font-weight="700" fill="#1b1a17" text-anchor="start">616</text>
 <text x="32.0" y="142.0" font-size="13" font-weight="400" fill="#6a645a" text-anchor="start">First installations and updates, all versions together</text>
 <rect x="458" y="36" width="150" height="70" rx="12" fill="#efebe4" stroke="#ddd6ca"/>
 <text x="474.0" y="62.0" font-size="12" font-weight="500" fill="#6a645a" text-anchor="start">Version 7.1.2</text>
-<text x="474.0" y="91.0" font-size="23" font-weight="700" fill="#1b1a17" text-anchor="start">11</text>
+<text x="474.0" y="91.0" font-size="23" font-weight="700" fill="#1b1a17" text-anchor="start">12</text>
 <rect x="618" y="36" width="150" height="70" rx="12" fill="#efebe4" stroke="#ddd6ca"/>
 <text x="634.0" y="62.0" font-size="12" font-weight="500" fill="#6a645a" text-anchor="start">Last 7 days</text>
 <text x="634.0" y="91.0" font-size="23" font-weight="700" fill="#1b1a17" text-anchor="start">+56</text>
@@ -25,15 +25,15 @@
 <text x="60.0" y="259.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="end">600</text>
 <line x1="72" y1="216.0" x2="928" y2="216.0" stroke="#ddd6ca" stroke-dasharray="3 5"/>
 <text x="60.0" y="220.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="end">800</text>
-<path d="M72.0,333.6 L74.7,330.1 L79.0,328.5 L97.2,328.5 L113.2,328.5 L131.5,328.5 L148.4,328.5 L164.9,328.5 L180.9,328.3 L192.8,323.8 L195.3,318.8 L197.6,316.4 L213.6,314.1 L223.6,313.9 L239.6,313.9 L256.3,311.9 L261.1,310.6 L266.1,310.0 L269.7,309.8 L278.7,305.5 L295.7,305.5 L313.2,305.3 L328.4,305.3 L346.1,305.3 L366.8,305.3 L380.4,303.0 L385.4,298.3 L388.5,298.1 L398.3,295.4 L402.1,295.2 L412.2,293.0 L416.9,292.6 L419.2,290.3 L436.0,290.3 L448.5,286.6 L454.2,284.6 L464.0,282.5 L475.8,280.4 L479.4,278.0 L485.1,272.4 L489.9,272.2 L507.8,272.0 L523.0,272.0 L547.0,271.4 L563.0,271.0 L572.1,270.4 L587.2,270.2 L592.4,268.6 L601.8,268.5 L607.2,268.3 L626.3,267.5 L633.1,267.3 L640.2,267.1 L657.1,266.9 L666.7,266.7 L686.7,266.7 L696.3,266.3 L704.2,266.1 L714.3,265.9 L723.4,265.7 L747.3,265.5 L754.3,265.3 L769.7,265.1 L782.8,264.9 L785.5,264.8 L788.0,264.6 L791.5,263.4 L799.0,263.2 L810.7,263.0 L829.0,262.8 L837.6,261.6 L842.4,256.6 L845.6,256.0 L861.0,256.0 L863.6,255.4 L880.3,253.2 L896.5,253.2 L900.8,252.9 L903.5,252.5 L905.7,252.3 L909.6,252.1 L928.0,252.1 L928.0,372 L72.0,372 Z" fill="url(#area)"/>
-<path d="M72.0,333.6 L74.7,330.1 L79.0,328.5 L97.2,328.5 L113.2,328.5 L131.5,328.5 L148.4,328.5 L164.9,328.5 L180.9,328.3 L192.8,323.8 L195.3,318.8 L197.6,316.4 L213.6,314.1 L223.6,313.9 L239.6,313.9 L256.3,311.9 L261.1,310.6 L266.1,310.0 L269.7,309.8 L278.7,305.5 L295.7,305.5 L313.2,305.3 L328.4,305.3 L346.1,305.3 L366.8,305.3 L380.4,303.0 L385.4,298.3 L388.5,298.1 L398.3,295.4 L402.1,295.2 L412.2,293.0 L416.9,292.6 L419.2,290.3 L436.0,290.3 L448.5,286.6 L454.2,284.6 L464.0,282.5 L475.8,280.4 L479.4,278.0 L485.1,272.4 L489.9,272.2 L507.8,272.0 L523.0,272.0 L547.0,271.4 L563.0,271.0 L572.1,270.4 L587.2,270.2 L592.4,268.6 L601.8,268.5 L607.2,268.3 L626.3,267.5 L633.1,267.3 L640.2,267.1 L657.1,266.9 L666.7,266.7 L686.7,266.7 L696.3,266.3 L704.2,266.1 L714.3,265.9 L723.4,265.7 L747.3,265.5 L754.3,265.3 L769.7,265.1 L782.8,264.9 L785.5,264.8 L788.0,264.6 L791.5,263.4 L799.0,263.2 L810.7,263.0 L829.0,262.8 L837.6,261.6 L842.4,256.6 L845.6,256.0 L861.0,256.0 L863.6,255.4 L880.3,253.2 L896.5,253.2 L900.8,252.9 L903.5,252.5 L905.7,252.3 L909.6,252.1 L928.0,252.1" fill="none" stroke="#cc4a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="928.0" cy="252.1" r="5" fill="#cc4a24" stroke="#fffcf7" stroke-width="2.5"/>
-<text x="918.0" y="240.1" font-size="13" font-weight="700" fill="#1b1a17" text-anchor="end" stroke="#fffcf7" stroke-width="8" stroke-linejoin="round" paint-order="stroke">615</text>
+<path d="M72.0,333.6 L74.7,330.1 L78.9,328.5 L96.9,328.5 L112.7,328.5 L130.8,328.5 L147.4,328.5 L163.8,328.5 L179.6,328.3 L191.3,323.8 L193.8,318.8 L196.1,316.4 L211.9,314.1 L221.8,313.9 L237.6,313.9 L254.1,311.9 L258.8,310.6 L263.8,310.0 L267.3,309.8 L276.2,305.5 L293.0,305.5 L310.3,305.3 L325.3,305.3 L342.8,305.3 L363.2,305.3 L376.8,303.0 L381.7,298.3 L384.7,298.1 L394.4,295.4 L398.2,295.2 L408.1,293.0 L412.7,292.6 L415.1,290.3 L431.6,290.3 L444.0,286.6 L449.6,284.6 L459.3,282.5 L471.0,280.4 L474.5,278.0 L480.2,272.4 L484.9,272.2 L502.6,272.0 L517.6,272.0 L541.3,271.4 L557.2,271.0 L566.1,270.4 L581.0,270.2 L586.2,268.6 L595.5,268.5 L600.8,268.3 L619.7,267.5 L626.4,267.3 L633.4,267.1 L650.1,266.9 L659.6,266.7 L679.3,266.7 L688.8,266.3 L696.6,266.1 L706.6,265.9 L715.6,265.7 L739.2,265.5 L746.2,265.3 L761.4,265.1 L774.3,264.9 L777.0,264.8 L779.4,264.6 L783.0,263.4 L790.3,263.2 L801.9,263.0 L819.9,262.8 L828.4,261.6 L833.2,256.6 L836.3,256.0 L851.6,256.0 L854.2,255.4 L870.6,253.2 L886.6,253.2 L890.9,252.9 L893.6,252.5 L895.8,252.3 L899.6,252.1 L917.8,252.1 L928.0,251.9 L928.0,372 L72.0,372 Z" fill="url(#area)"/>
+<path d="M72.0,333.6 L74.7,330.1 L78.9,328.5 L96.9,328.5 L112.7,328.5 L130.8,328.5 L147.4,328.5 L163.8,328.5 L179.6,328.3 L191.3,323.8 L193.8,318.8 L196.1,316.4 L211.9,314.1 L221.8,313.9 L237.6,313.9 L254.1,311.9 L258.8,310.6 L263.8,310.0 L267.3,309.8 L276.2,305.5 L293.0,305.5 L310.3,305.3 L325.3,305.3 L342.8,305.3 L363.2,305.3 L376.8,303.0 L381.7,298.3 L384.7,298.1 L394.4,295.4 L398.2,295.2 L408.1,293.0 L412.7,292.6 L415.1,290.3 L431.6,290.3 L444.0,286.6 L449.6,284.6 L459.3,282.5 L471.0,280.4 L474.5,278.0 L480.2,272.4 L484.9,272.2 L502.6,272.0 L517.6,272.0 L541.3,271.4 L557.2,271.0 L566.1,270.4 L581.0,270.2 L586.2,268.6 L595.5,268.5 L600.8,268.3 L619.7,267.5 L626.4,267.3 L633.4,267.1 L650.1,266.9 L659.6,266.7 L679.3,266.7 L688.8,266.3 L696.6,266.1 L706.6,265.9 L715.6,265.7 L739.2,265.5 L746.2,265.3 L761.4,265.1 L774.3,264.9 L777.0,264.8 L779.4,264.6 L783.0,263.4 L790.3,263.2 L801.9,263.0 L819.9,262.8 L828.4,261.6 L833.2,256.6 L836.3,256.0 L851.6,256.0 L854.2,255.4 L870.6,253.2 L886.6,253.2 L890.9,252.9 L893.6,252.5 L895.8,252.3 L899.6,252.1 L917.8,252.1 L928.0,251.9" fill="none" stroke="#cc4a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="928.0" cy="251.9" r="5" fill="#cc4a24" stroke="#fffcf7" stroke-width="2.5"/>
+<text x="918.0" y="239.9" font-size="13" font-weight="700" fill="#1b1a17" text-anchor="end" stroke="#fffcf7" stroke-width="8" stroke-linejoin="round" paint-order="stroke">616</text>
 <text x="72.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="start">31 Oct</text>
 <text x="286.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="middle">15 Nov</text>
 <text x="500.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="middle">29 Nov</text>
 <text x="714.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="middle">14 Dec</text>
-<text x="928.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="end">28 Dec</text>
+<text x="928.0" y="394.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="end">29 Dec</text>
 <text x="32.0" y="432.0" font-size="15" font-weight="600" fill="#1b1a17" text-anchor="start">By version</text>
 <text x="928.0" y="432.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="end">The last 20 of 55 versions</text>
 <line x1="72" y1="572" x2="928" y2="572" stroke="#ddd6ca"/>
@@ -94,8 +94,8 @@
 <rect x="851.0" y="549.3" width="25.7" height="22.7" rx="4.0" fill="#cc4a24" fill-opacity="0.5"/>
 <text x="863.8" y="542.3" font-size="12" font-weight="600" fill="#1b1a17" text-anchor="middle">16</text>
 <text x="863.8" y="592.0" font-size="11.5" font-weight="400" fill="#6a645a" text-anchor="middle">7.0.1</text>
-<rect x="893.8" y="556.4" width="25.7" height="15.6" rx="4.0" fill="#cc4a24" fill-opacity="1"/>
-<text x="906.6" y="549.4" font-size="12" font-weight="600" fill="#1b1a17" text-anchor="middle">11</text>
+<rect x="893.8" y="555.0" width="25.7" height="17.0" rx="4.0" fill="#cc4a24" fill-opacity="1"/>
+<text x="906.6" y="548.0" font-size="12" font-weight="600" fill="#1b1a17" text-anchor="middle">12</text>
 <text x="906.6" y="592.0" font-size="11.5" font-weight="600" fill="#1b1a17" text-anchor="middle">7.1.2</text>
-<text x="32.0" y="620.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="start">Counted every hour by GitHub, last change on 28 Dec 2026 at 11:56 UTC</text>
+<text x="32.0" y="620.0" font-size="12" font-weight="400" fill="#6a645a" text-anchor="start">Counted every hour by GitHub, last change on 29 Dec 2026 at 04:43 UTC</text>
 </svg>
